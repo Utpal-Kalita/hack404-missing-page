@@ -11,14 +11,14 @@ Scope: the site-wide 404 page; index/about/projects share its shell. Mode: Opera
 
 ## Direction contract
 
-THESIS: A dead URL gets a transmission log, not an apology. The archive's real capture dates are entered as log rows and drawn as one signal line: alive from first to last capture, silent since. Refuses the category default of big "404" numerals plus an illustration.
+THESIS: A dead link is a missed departure, and the page is the airport sign that gets you somewhere real. The archive's real capture dates are posted on a departure board. Refuses big "404" numerals plus an illustration.
 
-OWN-WORLD: Phosphor-tinted night ground (deep green-black, not neutral grey), phosphor-green ink for live signal, amber for the one doubled "last transmission" mark, dim green-grey for silence. Light: pale log-sheet green with deep phosphor-green ink. Archivo Narrow for display headlines, Red Hat Mono only for data (paths, UTC dates, log rows), system sans for prose. Square corners, full hairline borders, state is carried by line form: solid = alive, dashed = silence.
+OWN-WORLD: Sign yellow #ffcc00 owns the ground; sign black for bands, the board, the lead sign and text; white pictograms in black squares, arrows locked to the leading edge. Hind (Frutiger-like humanist sans) for every message; Red Hat Mono only on the board and the address. Square corners, hairline rules instead of boxes, no shadows or gradients.
 
-STORY: The visitor sees which address failed, can go home at once, learns truthfully whether the page ever lived and when it went quiet, opens its archived copy if one exists, or picks the closest real page.
+STORY: The visitor sees which address failed, takes the Return home sign at once, reads on the board when the page last departed (or that it never ran), opens the archived copy if one exists, or follows a "From here to" sign to a real page. A minimal walker crosses the real time since the last capture.
 
-FIRST VIEWPORT: Top bar: Séance wordmark left, site links and the sound toggle right. Below it, the state headline (Archivo Narrow, large), the failed path in mono, then a row of actions: Return home (first tab stop) and, when archived, Open the archived copy as an equal primary. Then the signature: the signal line (first contact to last transmission solid, last transmission to today dashed, amber doubled tick at the last capture) with its log table underneath. Suggestions start directly after, visible at 360px in the short states.
+FIRST VIEWPORT: Black top band (pictogram mark, Séance, links, Sound: off). State headline at sign scale, short lede, "You followed /path". Sign row: Return home (black lead sign, first tab stop) and, when archived, the archived-copy sign with its real capture date and age. Then the black departure board, split-flap settle on reveal.
 
-FORM: Broadcast log, pinned by the user in words: "Broadcast log: keep the phosphor screen, and present the date like a timestamped radio-log entry." seed: none (pinned). Donated discipline from the dealt emission-line rail: state shown by line form (solid, dashed, doubled), not by hue alone.
+FORM: Airport wayfinding, chosen by the user from three offered directions after rejecting the broadcast log; the dealt challenger wayfinding-cartography-signage-terminal-yellow-wayfinding from roll seed:b0e6e608a371fa7c. Signature move: the board's split-flap settle. Delight: a pictogram walker that jumps suitcases, idle until Space or tap, whose walk is measured in the real days since the last capture (user asked for "an animation like Chrome's dinosaur, but minimal").
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

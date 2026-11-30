@@ -9,12 +9,12 @@
   --yellow: #ffcc00;   /* sign panel */
   --black: #0b0b0b;    /* sign black */
   --frame: #1a1a1a;    /* panel frame */
-  --ink-2: #3a3000;    /* secondary text on yellow, 9:1 */
+  --ink-2: #3a3000;    /* secondary text on yellow, 8.7:1 */
   --white: #ffffff;
   --sans: "Hind", "Frutiger", "Segoe UI", system-ui, sans-serif;
   --mono: "Red Hat Mono", ui-monospace, Menlo, Consolas, monospace;
   --gutter: 1rem;
-  --measure: 52rem;
+  --measure: 68rem;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--black) var(--yellow); }
@@ -43,7 +43,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px;
 .top :focus-visible { outline-color: var(--yellow); }
 
 main { padding-block: clamp(1.5rem, 6vh, 3.5rem) 3rem; }
-h1 { font: 700 clamp(2.5rem, 8vw, 4.5rem)/1 var(--sans); letter-spacing: -.02em; margin: 0 0 .75rem; text-wrap: balance; }
+h1 { font: 700 clamp(2.75rem, 9vw, 6rem)/.95 var(--sans); letter-spacing: -.025em; margin: 0 0 1rem; max-width: 14ch; text-wrap: balance; }
 h2 { font: 700 1.5rem/1.2 var(--sans); margin: 0 0 .75rem; }
 p { margin: 0 0 1rem; max-width: 62ch; }
 .lede { font-size: 1.1875rem; color: var(--ink-2); text-wrap: pretty; }
@@ -64,8 +64,10 @@ p { margin: 0 0 1rem; max-width: 62ch; }
 .sign.lead { background: var(--black); color: var(--yellow); }
 .sign.lead small { color: var(--yellow); }
 .sign.lead .pict { background: var(--yellow); color: var(--black); }
-.sign.lead:hover { background: var(--frame); }
-@media (min-width: 40rem) { .signs { grid-template-columns: 1fr 1fr; } .signs .sign:only-child { grid-column: span 1; } }
+.sign.lead:hover, .sign.lead:focus-visible { background: var(--yellow); color: var(--black); }
+.sign.lead:hover small, .sign.lead:focus-visible small { color: var(--ink-2); }
+.sign.lead:hover .pict, .sign.lead:focus-visible .pict { background: var(--black); color: var(--white); }
+@media (min-width: 40rem) { .signs { grid-template-columns: 1fr 1fr; } .signs .sign:only-child { grid-column: 1 / -1; } }
 
 /* Departure board: the transmission log, flip-set in yellow on black. */
 .board { background: var(--black); color: var(--yellow); margin: 0 0 2.5rem; }
@@ -84,8 +86,9 @@ p { margin: 0 0 1rem; max-width: 62ch; }
 .linkbtn { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; cursor: pointer; }
 .board .wait { padding: .9rem 1rem; font: 500 1rem/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .flip { display: inline-block; }
+.word { white-space: nowrap; }
 @media (max-width: 30rem) {
-  .board tr { display: grid; grid-template-columns: 1fr auto; padding: .55rem 1rem; border-bottom: 1px solid #262626; }
+  .board tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; padding: .55rem 1rem; border-bottom: 1px solid #262626; }
   .board td { padding: 0; border: 0; }
   .board .t { grid-column: 1 / -1; width: auto; font-size: .875rem; }
   .board .hot { background: var(--yellow); }
@@ -93,12 +96,14 @@ p { margin: 0 0 1rem; max-width: 62ch; }
 
 /* The walker: a small game strip. */
 .walk { margin: 0 0 2.5rem; }
-.walk button { display: block; width: 100%; padding: 0; border: 2px solid var(--black); background: var(--yellow); cursor: pointer; }
+.walk button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .walk canvas { display: block; width: 100%; height: 132px; }
 .walk p { margin: .4rem 0 0; font-size: .9375rem; color: var(--ink-2); }
 
 /* From here to */
-.near ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.near ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--black); }
+.near li .sign { border: 0; border-bottom: 1px solid var(--black); min-height: 3.75rem; padding-left: 0; transition: padding-left .15s ease, background-color .12s ease, color .12s ease; }
+.near li .sign:hover, .near li .sign:focus-visible { padding-left: .625rem; }
 .near { margin: 0 0 2.5rem; }
 
 /* Lookup form */

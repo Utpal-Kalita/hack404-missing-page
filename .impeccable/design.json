@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T09:28:54Z",
+  "title": "Design System: Séance",
+  "extensions": {
+    "colorMeta": {
+      "sign-yellow": {
+        "role": "primary",
+        "displayName": "Sign Yellow",
+        "canonical": "#ffcc00",
+        "tonalRamp": [
+          "#3c3410",
+          "#746013",
+          "#b3920e",
+          "#fac801",
+          "#f2cf44",
+          "#ecd784",
+          "#eee4bc",
+          "#f8f6ec"
+        ]
+      },
+      "sign-black": {
+        "role": "neutral",
+        "displayName": "Sign Black",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "panel-frame": {
+        "role": "neutral",
+        "displayName": "Panel Frame",
+        "canonical": "#1a1a1a",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "ink-on-yellow": {
+        "role": "neutral",
+        "displayName": "Ink on Yellow",
+        "canonical": "#3a3000",
+        "tonalRamp": [
+          "#3c3510",
+          "#746313",
+          "#b3970e",
+          "#facf01",
+          "#f2d444",
+          "#ecda84",
+          "#eee5bc",
+          "#f8f6ec"
+        ]
+      },
+      "pictogram-white": {
+        "role": "neutral",
+        "displayName": "Pictogram White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "board-rule": {
+        "role": "neutral",
+        "displayName": "Board Rule",
+        "canonical": "#333333",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "board-row-rule": {
+        "role": "neutral",
+        "displayName": "Board Row Rule",
+        "canonical": "#262626",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "board-dim": {
+        "role": "neutral",
+        "displayName": "Board Dim",
+        "canonical": "#bdbdbd",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "foot-text": {
+        "role": "neutral",
+        "displayName": "Foot Text",
+        "canonical": "#d6d6d6",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one state headline per page; balanced wrap."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The destination line on a sign."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The explanatory paragraph under the display line, in ink-on-yellow."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, max 62ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Top-band links and the sound toggle."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Departure board rows (uppercase), the followed path and the lookup input. Machine strings only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "sign-invert",
+        "value": "background-color .12s ease, color .12s ease",
+        "purpose": "Sign hover/focus inversion. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "split-flap-settle",
+        "value": "flap .5s steps(4, end) both; delay calc(var(--i) * 18ms); keyframes scaleY(.1) opacity .3 -> scaleY(1.06) at 60% -> none",
+        "purpose": "Per-character settle when the departure board is drawn. Removed under prefers-reduced-motion."
+      },
+      {
+        "name": "chime",
+        "value": "sine 784Hz 0.6s, then 523Hz 0.9s after 260ms, gain 0.08",
+        "purpose": "Two-note airport chime when the board settles or a lookup returns. Only when the visitor has turned sound on."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "board-stack",
+        "value": "max-width: 30rem",
+        "purpose": "Board rows reflow to two columns with the time on its own line."
+      },
+      {
+        "name": "wide",
+        "value": "min-width: 40rem",
+        "purpose": "Gutter grows to 2rem; sign groups become two columns."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sign",
+      "kind": "custom",
+      "refersTo": "sign",
+      "description": "The system's link component: pictogram square on the leading edge, whole band is the target, inverts on hover and focus.",
+      "html": "<a class=\"ds-sign\" href=\"#\"><span class=\"ds-pict\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12h15M13 5l7 7-7 7\"/></svg></span><span><strong>How it works</strong><small>/about.html</small></span></a>",
+      "css": ".ds-sign { display: flex; align-items: center; gap: 1rem; min-height: 4rem; padding: .625rem 1rem .625rem .625rem; border: 2px solid #0b0b0b; background: #ffcc00; color: #0b0b0b; text-decoration: none; font-family: Hind, 'Segoe UI', system-ui, sans-serif; transition: background-color .12s ease, color .12s ease; } .ds-sign strong { display: block; font: 700 1.25rem/1.15 Hind, system-ui, sans-serif; } .ds-sign small { display: block; font-size: .9375rem; color: #3a3000; } .ds-pict { flex: none; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; background: #0b0b0b; color: #fff; } .ds-pict svg { width: 62%; height: 62%; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; } .ds-sign:hover, .ds-sign:focus-visible { background: #0b0b0b; color: #ffcc00; } .ds-sign:hover small, .ds-sign:focus-visible small { color: #ffcc00; } .ds-sign:hover .ds-pict, .ds-sign:focus-visible .ds-pict { background: #ffcc00; color: #0b0b0b; } .ds-sign:focus-visible { outline: 3px solid #0b0b0b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Lead Sign",
+      "kind": "custom",
+      "refersTo": "sign-lead",
+      "description": "The one primary route in a sign group (Return home): black panel, yellow type, yellow pictogram square.",
+      "html": "<a class=\"ds-sign-lead\" href=\"#\"><span class=\"ds-pict-y\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 12H5M11 5l-7 7 7 7\"/></svg></span><span><strong>Return home</strong><small>Séance home page</small></span></a>",
+      "css": ".ds-sign-lead { display: flex; align-items: center; gap: 1rem; min-height: 4rem; padding: .625rem 1rem .625rem .625rem; border: 2px solid #0b0b0b; background: #0b0b0b; color: #ffcc00; text-decoration: none; font-family: Hind, system-ui, sans-serif; transition: background-color .12s ease; } .ds-sign-lead strong { display: block; font: 700 1.25rem/1.15 Hind, system-ui, sans-serif; } .ds-sign-lead small { display: block; font-size: .9375rem; color: #ffcc00; } .ds-pict-y { flex: none; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; background: #ffcc00; color: #0b0b0b; } .ds-pict-y svg { width: 62%; height: 62%; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; } .ds-sign-lead:hover { background: #1a1a1a; } .ds-sign-lead:focus-visible { outline: 3px solid #0b0b0b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "card",
+      "refersTo": "departure-board",
+      "description": "Archive result posted as departures: mono uppercase rows on black, the last capture as the yellow hot row.",
+      "html": "<section class=\"ds-board\"><h2>Departures for this address <span>UTC</span></h2><table><tbody><tr><td class=\"t\">2019-03-02 11:40</td><td>First capture</td><td class=\"s\">Arrived</td></tr><tr class=\"hot\"><td class=\"t\">2024-08-17 06:12</td><td>Last capture</td><td class=\"s\">Departed</td></tr><tr class=\"dim\"><td class=\"t\">2026-11-30 09:30</td><td>You</td><td class=\"s\">Too late</td></tr></tbody></table></section>",
+      "css": ".ds-board { background: #0b0b0b; color: #ffcc00; } .ds-board h2 { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: .7rem 1rem; font: 700 1rem/1.3 Hind, system-ui, sans-serif; color: #fff; border-bottom: 1px solid #333; } .ds-board h2 span { font-weight: 400; color: #bdbdbd; } .ds-board table { width: 100%; border-collapse: collapse; font: 500 1rem/1.35 'Red Hat Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; } .ds-board td { padding: .6rem 1rem; border-bottom: 1px solid #262626; } .ds-board tr:last-child td { border-bottom: 0; } .ds-board .t { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; } .ds-board .s { text-align: right; white-space: nowrap; } .ds-board .hot td { background: #ffcc00; color: #0b0b0b; } .ds-board .dim td { color: #bdbdbd; }"
+    },
+    {
+      "name": "Lookup Field",
+      "kind": "input",
+      "refersTo": "input-lookup",
+      "description": "White square field with a bare black search icon and mono input; focus-within outline.",
+      "html": "<span class=\"ds-input\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5L21 21\"/></svg><input type=\"url\" placeholder=\"example.com/old-page\" aria-label=\"Dead link\"></span>",
+      "css": ".ds-input { display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 .75rem; background: #fff; border: 2px solid #0b0b0b; } .ds-input svg { width: 1.25rem; height: 1.25rem; flex: none; stroke: #0b0b0b; fill: none; stroke-width: 2.2; } .ds-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 1rem/1.4 'Red Hat Mono', ui-monospace, monospace; color: #0b0b0b; padding: .6rem 0; } .ds-input input::placeholder { color: #5a5a5a; } .ds-input:focus-within { outline: 3px solid #0b0b0b; outline-offset: 3px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Black square button with a yellow label; lifts to panel frame on hover.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Ask the archive</button>",
+      "css": ".ds-btn { min-height: 48px; padding: 0 1.25rem; border: 2px solid #0b0b0b; background: #0b0b0b; color: #ffcc00; font: 700 1rem/1 Hind, system-ui, sans-serif; cursor: pointer; } .ds-btn:hover { background: #1a1a1a; } .ds-btn:focus-visible { outline: 3px solid #0b0b0b; outline-offset: 3px; } .ds-btn[disabled] { opacity: .6; cursor: progress; }"
+    },
+    {
+      "name": "Top Band",
+      "kind": "nav",
+      "refersTo": "top-band",
+      "description": "Full-bleed black band: wordmark with yellow pictogram square left, links and sound toggle right.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-mark\" href=\"#\"><span class=\"ds-mark-pict\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h5l2-6 4 12 2-6h5\"/></svg></span>Séance</a><nav class=\"ds-links\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">About</a><a href=\"#\">Dead links</a><button class=\"ds-toggle\" type=\"button\" aria-pressed=\"false\">Sound: off</button></nav></header>",
+      "css": ".ds-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.25rem; min-height: 3.5rem; padding: 0 1rem; background: #0b0b0b; color: #ffcc00; } .ds-mark { display: inline-flex; align-items: center; gap: .6rem; font: 700 1.25rem/1 Hind, system-ui, sans-serif; color: #ffcc00; text-decoration: none; padding: .6rem 0; } .ds-mark-pict { display: inline-grid; place-items: center; width: 2rem; height: 2rem; background: #ffcc00; color: #0b0b0b; } .ds-mark-pict svg { width: 62%; height: 62%; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; } .ds-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; } .ds-links a, .ds-toggle { color: #ffcc00; text-decoration: none; font: 600 .9375rem/1 Hind, system-ui, sans-serif; padding: .9rem 0; text-underline-offset: .2em; text-decoration-thickness: 2px; } .ds-toggle { background: none; border: 0; cursor: pointer; min-height: 44px; } .ds-links a:hover, .ds-links a[aria-current], .ds-toggle[aria-pressed=\"true\"] { text-decoration: underline; } .ds-top :focus-visible { outline: 3px solid #ffcc00; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Concourse After Departure",
+    "overview": "Séance treats a dead address as a gate whose flight has already left. The page is a stretch of airport wayfinding: a yellow sign panel as the ground, sign-black type set big and plain, white pictograms in black squares, and a departure board that posts the Internet Archive's real capture times. The visitor is never lost for long; every route onward is a sign, and the sign is the whole target.\n\nThe system is flat, square and high-contrast by construction. Depth comes from inversion (yellow to black), never from shadow or blur. Density is calm: one column at a 52rem measure, signs stacked in a tight grid, generous 40px breaks between sections. Motion is mechanical and brief, the split-flap settle of the board and a 120ms inversion on signs, and it all stops under reduced motion. Sound exists but stays off until the visitor asks for it.\n\nThe direction contract on disk (.impeccable/surfaces/404-html.md) still describes the rejected broadcast-log world (phosphor ground, Archivo Narrow, signal line). The shipped build replaced it with this wayfinding world; this file records the build.",
+    "keyCharacteristics": [
+      "Sign yellow is the page, not an accent; black and white do the work on top of it.",
+      "Every icon is a white stroke pictogram in a square black container, never a loose glyph.",
+      "Direction arrows sit in the pictogram square on the sign's leading edge.",
+      "State changes are inversions: yellow panel to black panel, black square to yellow square.",
+      "Data (times, paths, URLs typed by the visitor) is mono; everything a person reads as language is Hind.",
+      "Square corners everywhere; borders are 2px sign-black or 1px hairlines inside the board."
+    ],
+    "rules": [
+      {
+        "name": "The Three-Colour Sign Rule",
+        "body": "Surfaces are yellow, black or white. Greys exist only as hairlines and dimmed text inside a black band; they never become a surface on the yellow ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inversion Rule",
+        "body": "Interaction and emphasis swap yellow and black. A sign on hover becomes black with yellow type and a yellow pictogram square; the board's live row becomes yellow with black type. No new colour is ever introduced for state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Is Mono Rule",
+        "body": "Red Hat Mono is reserved for machine strings: UTC times, board events, paths and URLs. Headlines, signs and prose are never mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lit Panel Rule",
+        "body": "Elevation is a colour swap, not a shadow. If something needs to stand forward, it turns black on yellow (or yellow on black).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep sign yellow as the page ground and put every route onward in a sign with a pictogram square on its leading edge.",
+      "Do show state by inversion: yellow to black on hover and focus, black to panel frame for things already black.",
+      "Do keep icons as white strokes (2.6, square caps, mitred joins) in 44px black squares; reserve arrows for direction.",
+      "Do set times, paths and URLs in Red Hat Mono, and everything else in Hind.",
+      "Do keep at most one lead sign per group, and make the way home the first one.",
+      "Do stop the split-flap settle and the sign transition under prefers-reduced-motion, and keep sound off until the visitor turns it on.",
+      "Do keep secondary text on yellow in ink-on-yellow, not in a grey."
+    ],
+    "donts": [
+      "Don't round corners, add shadows, gradients or blur; the system is flat signage.",
+      "Don't put greys on the yellow ground as surfaces; they belong inside black bands only.",
+      "Don't add a hue for decoration. A further colour enters only with a wayfinding meaning it carries in real signage.",
+      "Don't use loose glyph icons or emoji; an icon lives in a pictogram square (the field's search icon is the one bare exception).",
+      "Don't set headlines, signs or prose in mono.",
+      "Don't autoplay sound or motion that runs unseen."
+    ]
+  }
+}

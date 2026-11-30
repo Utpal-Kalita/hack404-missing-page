@@ -27,7 +27,7 @@ Séance is a 404 page that holds a séance for the missing URL. It asks the Inte
 
 ## Positioning
 
-Every haunting on this page is real data. The last snapshot of the URL in the Wayback Machine is its actual "last transmission", with a true date, so every dead link tells its own story. A themed 404 page with made-up spookiness cannot claim this. The hackathon theme is "The Last Transmission", and the chosen world is Haunted.
+Every haunting on this page is real data. The last snapshot of the URL in the Wayback Machine is its actual "last transmission", with a true date, so every dead link tells its own story. A themed 404 page with made-up spookiness cannot claim this. The hackathon theme is "The Last Transmission". The page itself is styled as airport wayfinding: a dead link is a missed departure, and the page is the sign that gets you somewhere real.
 
 ## Operating Context
 
@@ -35,8 +35,8 @@ Every haunting on this page is real data. The last snapshot of the URL in the Wa
 - **What shows at once:** the missing path, "Return home" and up to 3 suggested pages ranked by fuzzy match.
 - **Archive lookup:** the Wayback availability API, with a 3 s timeout, settles into one of three states:
   - **Archived:** "We made contact."
-  - **Never existed:** "This station never broadcast."
-  - **Out of range:** "The archive is out of range tonight."
+  - **Never existed:** "This page never existed."
+  - **Out of range:** "The archive is out of range."
 - **Lookup form:** visitors can also look up any other dead link.
 - **Demo ghost pages:** a few pages get published, saved with Save Page Now, then deleted. They don't exist yet.
 

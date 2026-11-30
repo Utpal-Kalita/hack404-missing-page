@@ -4,7 +4,6 @@
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const TIMEOUT = 3000;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- time ----------
   // Wayback timestamps are YYYYMMDDhhmmss in UTC; parse by hand.
@@ -18,6 +17,15 @@
   }
   const pad = (n) => String(n).padStart(2, '0');
   const boardTime = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+
+  function age(ms) {
+    const d = new Date(ms), n = new Date();
+    let m = (n.getUTCFullYear() - d.getUTCFullYear()) * 12 + n.getUTCMonth() - d.getUTCMonth();
+    if (n.getUTCDate() < d.getUTCDate()) m--;
+    if (m < 1) return 'under a month';
+    const y = Math.floor(m / 12), mo = m % 12;
+    return [y ? `${y} yr` : '', mo ? `${mo} mo` : ''].filter(Boolean).join(' ');
+  }
 
   // ---------- archive ----------
   async function fetchJSON(url) {
@@ -70,7 +78,13 @@
     const f = document.createDocumentFragment();
     f.append(el('span', { class: 'sr' }, text));
     const vis = el('span', { 'aria-hidden': 'true' });
-    [...text].forEach((ch, i) => vis.append(el('span', { class: 'flip', style: `--i:${start + i}` }, ch === ' ' ? ' ' : ch)));
+    let i = start;
+    text.split(' ').forEach((w, wi) => {
+      if (wi) vis.append(' ');
+      const word = el('span', { class: 'word' });
+      for (const ch of w) word.append(el('span', { class: 'flip', style: `--i:${i++}` }, ch));
+      vis.append(word);
+    });
     f.append(vis);
     return f;
   }
@@ -99,7 +113,7 @@
       rows.push(['hot', boardTime(r.last.ms), 'Last capture', 'Departed']);
       rows.push(['dim', boardTime(now), 'You', 'Too late']);
     } else if (r.state === 'never') {
-      rows.push(['dim', boardTime(now), 'No capture on record', 'Never ran']);
+      rows.push(['dim', boardTime(now), 'No capture', 'Never ran']);
     } else {
       rows.push(['dim', boardTime(now), 'Archive', 'No signal']);
     }
@@ -186,78 +200,93 @@
     });
   }
 
-  // ---------- the walker: jump the suitcases ----------
+  // ---------- the walker: jump the suitcases toward the dead page's gate ----------
+  // Distance is counted in real days since the archive last saw the page.
+  let walker = { goal() {} };
   function setupWalker() {
     const sec = $('walk'), btn = $('walk-btn'), cv = $('walk-canvas'), ctx = cv.getContext('2d');
     sec.hidden = false;
-    const H = 132, GROUND = 108;
-    let W = 832, dpr = 1;
+    const H = 132, GROUND = 108, X = 64, ink = '#0b0b0b', yellow = '#ffcc00';
+    let W = 832;
     function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = Math.max(280, Math.round(cv.getBoundingClientRect().width));
       cv.width = W * dpr; cv.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    let running = false, over = false, t = 0, y = 0, vy = 0, speed = 4, dist = 0, best = 0, bags = [], last = 0, gap = 0;
-    const ink = '#0b0b0b';
-    function reset() { y = 0; vy = 0; speed = 4; dist = 0; bags = []; gap = 60; over = false; }
-    function jump() {
-      if (!running || over) { reset(); running = true; last = performance.now(); requestAnimationFrame(loop); return; }
+    let running = false, paused = false, over = false, won = false, t = 0, y = 0, vy = 0, speed = 4, dist = 0, bags = [], last = 0, gap = 0;
+    let goalDays = 0, gatePath = '';
+    const days = () => Math.floor(dist / 12);
+    function reset() { y = 0; vy = 0; speed = 4; dist = 0; bags = []; gap = 90; over = false; won = false; t = 0; }
+    function start() { running = true; paused = false; last = performance.now(); requestAnimationFrame(loop); }
+    function press() {
+      if (!running || over || won) { reset(); start(); return; }
+      if (paused) { start(); return; }
       if (y === 0) { vy = 7.8; blip(660, 0.08, 0.05); }
     }
+    // Filled walking pictogram, always mid-stride.
     function person(x, yy, phase) {
-      // Pictogram walker: head, torso, swinging limbs. Square caps, one stroke weight.
-      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 5; ctx.lineCap = 'square';
-      const top = GROUND - 44 - yy;
-      ctx.beginPath(); ctx.arc(x, top, 5.5, 0, Math.PI * 2); ctx.fill();
-      const s = Math.sin(phase) * 9, s2 = Math.sin(phase + Math.PI) * 9;
+      const top = GROUND - 46 - yy, s = Math.sin(phase) * 0.5 + 0.5;
+      ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+      ctx.beginPath(); ctx.arc(x + 2, top, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(x + 1, top + 9); ctx.lineTo(x - 1, top + 27); ctx.stroke();
+      ctx.lineWidth = 5;
+      const a = 6 + s * 6, l = 7 + s * 7;
       ctx.beginPath();
-      ctx.moveTo(x, top + 10); ctx.lineTo(x - 1, top + 26);          // torso
-      ctx.moveTo(x, top + 13); ctx.lineTo(x + s * .8, top + 24);      // arm
-      ctx.moveTo(x, top + 13); ctx.lineTo(x + s2 * .8, top + 24);     // arm
-      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x - 1 + s, top + 42);   // leg
-      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x - 1 + s2, top + 42);  // leg
+      ctx.moveTo(x, top + 12); ctx.lineTo(x + a, top + 24);
+      ctx.moveTo(x, top + 12); ctx.lineTo(x - a, top + 23);
+      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x + l, top + 36); ctx.lineTo(x + l + 2, top + 46);
+      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x - l, top + 46);
       ctx.stroke();
     }
     function bag(x, h) {
       ctx.fillStyle = ink;
       ctx.fillRect(x, GROUND - h, 22, h);
       ctx.fillRect(x + 7, GROUND - h - 5, 8, 3);
-      ctx.fillStyle = '#ffcc00'; ctx.fillRect(x + 3, GROUND - h + 5, 16, 2);
+      ctx.fillStyle = yellow; ctx.fillRect(x + 3, GROUND - h + 5, 16, 2);
+    }
+    function gate(x) {
+      ctx.fillStyle = ink; ctx.fillRect(x, 30, 4, GROUND - 30);
+      ctx.fillRect(x - 96, 30, 100, 24);
+      ctx.fillStyle = yellow; ctx.font = '600 12px "Red Hat Mono", monospace'; ctx.textAlign = 'left';
+      ctx.fillText(gatePath.length > 12 ? '…' + gatePath.slice(-11) : gatePath, x - 90, 46);
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = ink; ctx.fillRect(0, GROUND, W, 2);
-      for (let x = -((dist * 1) % 40); x < W; x += 40) ctx.fillRect(x, GROUND + 8, 14, 2);
+      if (goalDays && days() > goalDays - 60) gate(X + (goalDays - days()) * 12 + 40);
       for (const b of bags) bag(b.x, b.h);
-      person(64, y, running && !over ? t / 4.5 : 0);
-      ctx.fillStyle = ink; ctx.font = '600 14px Hind, system-ui, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText(`${Math.floor(dist / 10)} m` + (best ? `   best ${best} m` : ''), W - 12, 22);
+      person(X, y, running && !over ? t / 4 : 1);
+      ctx.fillStyle = ink; ctx.font = '600 15px Hind, system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(goalDays ? `Day ${days()} of ${goalDays}` : `Day ${days()}`, W - 4, 18);
       ctx.textAlign = 'left';
-      if (!running) ctx.fillText('Press Space or tap to walk', 104, 52);
-      if (over) ctx.fillText('Tripped. Space or tap to walk again', 104, 52);
+      const msg = won ? 'You reached the gate. The page had already left.' : over ? 'Tripped on a suitcase. Tap to walk again.' : paused ? 'Paused. Tap to carry on.' : !running ? (goalDays ? 'Tap to walk to its gate.' : 'Tap to walk.') : '';
+      if (msg) ctx.fillText(msg, X + 28, 18);
     }
     function loop(now) {
-      if (!running || over) return;
+      if (!running || paused || over || won) return;
       const dt = Math.min((now - last) / 16.67, 3); last = now; t += dt;
-      dist += speed * dt; speed = Math.min(4 + dist / 900, 9);
+      dist += speed * dt; speed = Math.min(4 + dist / 1200, 8);
       vy -= 0.6 * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = 0;
       gap -= speed * dt;
-      if (gap <= 0) { bags.push({ x: W + 10, h: 18 + Math.round(Math.random() * 14) }); gap = 220 + Math.random() * 260; }
+      const nearGate = goalDays && days() > goalDays - 70;
+      if (gap <= 0 && !nearGate) { bags.push({ x: W + 10, h: 18 + Math.round(Math.random() * 12) }); gap = 240 + Math.random() * 260; }
       for (const b of bags) b.x -= speed * dt;
       bags = bags.filter((b) => b.x > -30);
-      for (const b of bags) if (b.x < 70 && b.x + 22 > 56 && y < b.h - 2) {
-        over = true; best = Math.max(best, Math.floor(dist / 10)); blip(220, 0.25, 0.06);
-      }
+      for (const b of bags) if (b.x < X + 8 && b.x + 22 > X - 8 && y < b.h - 2) { over = true; blip(220, 0.25, 0.06); }
+      if (goalDays && days() >= goalDays) { won = true; chime(); }
       draw();
-      if (!over) requestAnimationFrame(loop);
+      if (!over && !won) requestAnimationFrame(loop);
     }
-    btn.addEventListener('click', jump);
-    btn.addEventListener('keydown', (e) => { if (e.key === ' ' && running && !over) { e.preventDefault(); jump(); } });
+    btn.addEventListener('click', press);
     window.addEventListener('resize', () => { size(); draw(); });
-    // Pause when the strip scrolls away or the tab hides, so it never runs unseen.
-    document.addEventListener('visibilitychange', () => { if (document.hidden && running && !over) { running = false; draw(); } });
-    size(); draw();
+    // Pause, never discard, when the tab hides or the strip leaves the screen.
+    const pause = () => { if (running && !over && !won && !paused) { paused = true; draw(); } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { if (!es[0].isIntersecting) pause(); }).observe(cv);
+    size(); reset(); draw();
+    walker = { goal(d, path) { goalDays = d; gatePath = path; if (!running) draw(); } };
   }
 
   // ---------- this page ----------
@@ -271,11 +300,15 @@
     document.title = h.replace(/\.$/, '') + ' · Page not found (404) · Séance';
     const old = $('ghost'); if (old) old.remove();
     if (r.state === 'archived') {
-      const g = sign(r.url, 'out', 'Open the archived copy', 'Wayback Machine · ' + (r.last ? r.last.date : 'latest capture'));
+      const g = sign(r.url, 'out', 'Open the archived copy', r.last ? `Captured ${r.last.date} · ${age(r.last.ms)} ago` : 'Wayback Machine');
       g.id = 'ghost'; g.rel = 'noopener';
       $('signs').append(g);
     }
     renderBoard(r, target, run);
+    // Short answers put the signs to real pages first; a found page keeps its board up top.
+    const near = document.querySelector('.near');
+    if (r.state === 'archived') $('board').after(near); else $('board').before(near);
+    walker.goal(r.state === 'archived' && r.last ? Math.floor((Date.now() - r.last.ms) / 864e5) : 0, location.pathname);
     $('announce').textContent = h + (r.state === 'archived' && r.last ? ` Last captured ${r.last.date}.` : '');
     chime();
   }
