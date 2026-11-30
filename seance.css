@@ -144,5 +144,6 @@ label { font-weight: 600; }
 @keyframes flap { 0% { transform: scaleY(.1); opacity: .3; } 60% { transform: scaleY(1.06); } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .board.drawn .flip { animation: none; }
-  .sign { transition: none; }
+  .sign, .near li .sign { transition: none; }
+  .near li .sign:hover, .near li .sign:focus-visible { padding-left: 0; }
 }
