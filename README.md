@@ -4,7 +4,7 @@ Entry repo for the **404 Hackathon: "The missing page files"** by haX.baby.
 
 - Event page: https://hax.baby/hack404
 - Official problem statement: https://hax.baby/hack404/problem
-- Status: built and tested locally. Not deployed yet; the demo dead links are not planted in the Wayback Machine yet.
+- Status: built, deployed and tested. Live at https://seance-404.roadsense-demo.workers.dev
 
 ## The challenge (from the official problem statement)
 
@@ -46,11 +46,11 @@ Mandatory pass/fail gates: missing routes render the custom 404, document status
 
 ## Submission checklist
 
-- [ ] Public live site URL (home route and assets return 200)
-- [ ] Verified HTTP 404 broken URL on the same host (shallow and nested)
-- [ ] Public repo with a runnable README (this file)
-- [ ] Short project story
-- [ ] AI disclosure and asset credits
+- [x] Public live site URL (home route and assets return 200)
+- [x] Verified HTTP 404 broken URL on the same host (shallow and nested)
+- [x] Public repo with a runnable README (this file)
+- [x] Short project story
+- [x] AI disclosure and asset credits
 - [ ] Optional: 60-second walkthrough recording
 
 ## Séance
@@ -59,13 +59,16 @@ A 404 page that asks the Internet Archive when the missing page was last seen. I
 
 Theme: **The Last Transmission**. A dead link is a missed departure, and the page is styled as airport wayfinding: sign yellow, sign black, white pictograms, arrows locked to the edge.
 
-Live site: _TBD_
+Live site: https://seance-404.roadsense-demo.workers.dev
 
 ### Try these dead links
 
-The ghost pages still need planting: publish them, save each one with https://web.archive.org/save, then delete them.
+Four ghost pages were published, saved to the Wayback Machine, then deleted, so they now return 404 and the archive remembers them. Each shows the archived state with its real capture date (30 November 2026):
 
-- `/ghosts/summer-launch`, `/ghosts/first-transmission` and `/ghosts/radio-silence` will show the archived state once planted.
+- `/blog/2021/summer-launch`
+- `/notes/last-light`
+- `/projects/lighthouse-log`
+- `/archive/midnight-platform`
 - `/this/never/existed` shows the never-existed state.
 
 ### How it works
@@ -106,11 +109,12 @@ Theme: The Last Transmission. Every dead URL was once a living page, and the Int
 
 ## AI disclosure
 
-- I used Claude (Anthropic) to brainstorm the concept and draft the PRD.
 - Claude Code wrote the HTML, CSS, JavaScript and this README from that PRD. It used two open-source design skills:
   - taste-skill (Leonxlnx/taste-skill)
   - Impeccable, for design critique, audit, redesign and review
-- _[Describe your own review, edits and testing here.]_
+- The idea and direction are mine: the Séance PRD (Wayback lookup, three states, dead-link suggestions) is my own brief.
+- My AI assistant (Instinct) created this repository, deployed the site to Cloudflare Workers, planted the four ghost pages and saved them to the Wayback Machine, and tested the result (404 status on shallow and nested paths, ghost pages, 360px width, keyboard, reduced motion, Lighthouse).
+- A one-line change to the archive timeout (3 to 6 seconds) came from that testing.
 
 ## Asset credits
 
@@ -125,4 +129,4 @@ Theme: The Last Transmission. Every dead URL was once a living page, and the Int
 
 ## License
 
-MIT (to be added).
+MIT. See the LICENSE file.
