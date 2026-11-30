@@ -39,7 +39,7 @@
   }
   // Availability and first capture run side by side: one timeout, not two.
   async function seance(target) {
-    const q = encodeURIComponent(target);
+    const q = encodeURIComponent(target).replace(/%2F/g, '/');
     const [avail, first] = await Promise.allSettled([
       fetchJSON('https://archive.org/wayback/available?url=' + q),
       fetchJSON('https://web.archive.org/cdx/search/cdx?url=' + q + '&limit=1&output=json&fl=timestamp'),
