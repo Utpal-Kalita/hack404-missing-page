@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost signal (404) - Séance</title>
+<meta name="description" content="This page is gone. Séance asks the Internet Archive when it was last seen alive, and tunes you to the closest real pages.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0b09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23f0b247' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/seance.css">
+<script src="/seance.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <span>SÉANCE · 404</span>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Lost signal</p>
+    <h1 id="headline">This page has gone quiet.</h1>
+    <p class="lede" id="lede">Nothing answers at this address. We are asking the Internet Archive if it ever lived.</p>
+    <code class="path" id="path" aria-label="The address you followed">/</code>
+    <p class="row"><a class="home" href="/">Return home</a> <button type="button" id="sound" aria-pressed="false" hidden>Sound off</button></p>
+
+    <div class="reading" id="reading" aria-live="polite" aria-atomic="true">
+      <p class="status" id="status" hidden>Searching the archive…</p>
+      <noscript><p class="status">The séance needs JavaScript. The way home and the pages below still work.</p></noscript>
+      <div class="result" id="result" hidden></div>
+    </div>
+
+    <section aria-labelledby="near-h">
+      <h2 id="near-h">Nearby frequencies</h2>
+      <ul class="list" id="suggestions">
+        <li><a href="/">Home <code>/</code></a></li>
+        <li><a href="/about.html">About Séance <code>/about.html</code></a></li>
+        <li><a href="/projects.html">Projects <code>/projects.html</code></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="other-h" id="other" hidden>
+      <h2 id="other-h">Hold a séance for another dead link</h2>
+      <form id="other-form" novalidate>
+        <label for="other-url">A link that stopped working</label>
+        <div class="row">
+          <input type="url" id="other-url" name="url" placeholder="example.com/old-page" autocomplete="url" aria-describedby="other-err" spellcheck="false">
+          <button type="submit">Ask the archive</button>
+        </div>
+        <p class="err" id="other-err" aria-live="polite"></p>
+      </form>
+      <div class="other-result" id="other-result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>Archive data: the Internet Archive's Wayback Machine. Nothing about your visit is stored.</footer>
+</div>
+</body>
+</html>

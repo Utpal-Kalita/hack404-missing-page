@@ -53,31 +53,66 @@ Mandatory pass/fail gates: missing routes render the custom 404, document status
 - [ ] AI disclosure and asset credits
 - [ ] Optional: 60-second walkthrough recording
 
-## Project idea
+## Séance
 
-> TODO: to be filled in with the idea supplied by the entrant. Nothing is assumed here.
+A 404 page that holds a séance for the missing URL. It asks the Internet Archive whether the page ever lived and, if it did, shows the day it was last seen alive with a link to its ghost. If it never lived, it tunes you to the closest real pages. "Return home" is always the first thing on screen.
 
-World chosen: _TBD_
+World: **Haunted**. Theme: **The Last Transmission**.
 
-## How to run locally
+Live site: _TBD_
 
-> TODO: stack and run steps once the build starts.
+### Try these dead links
 
-## How 404 routing is set up
+The ghost pages still need planting: publish them, archive each with https://web.archive.org/save, then delete them.
 
-> TODO: describe how the host returns a real HTTP 404 with the custom page.
+- `/ghosts/summer-launch` (archived; to be planted)
+- `/ghosts/first-transmission` (archived; to be planted)
+- `/ghosts/radio-silence` (archived; to be planted)
+- `/this/never/existed` (never existed)
+
+### How it works
+
+1. The host serves `404.html` with HTTP 404 for every unknown path. Asset paths are absolute (`/seance.css`), so the page works at any depth.
+2. The missing path is shown as text, never HTML. The three nearest pages from `routes.json` are ranked by edit distance and keyword overlap on the path's words.
+3. `seance.js` calls `https://archive.org/wayback/available` with a 3-second `AbortController` timeout. It then settles into one of three states:
+   - **We made contact:** "Last seen alive" with the date, plus a "First seen" date from the CDX API.
+   - **This station never broadcast:** no snapshot exists.
+   - **The archive is out of range tonight:** the lookup errored or timed out. A manual archive search link is shown.
+4. A form lets you hold a séance for any other dead link.
+5. A static hiss plays on the reveal. Sound is off by default.
+
+The whole site is about 23 KB, with no framework and no build step.
+
+### How to run locally
+
+Serve the folder with any static server that returns `404.html` for unknown paths. Netlify, GitHub Pages and Vercel all do this by default. Check with `curl -I <site>/does-not-exist` and look for `404`.
+
+### Accessibility
+
+- One `<h1>`, a `<main>` landmark, and real links and buttons.
+- "Return home" is the first stop when you press Tab, and every focus ring is visible.
+- The archive result sits in an `aria-live="polite"` region, so screen readers announce it when it arrives.
+- Under `prefers-reduced-motion` there is no fade and no blinking cursor.
+- Amber or ink on near-black or paper, at 4.5:1 contrast or better. The page follows the system light/dark setting.
+- Sound is off by default. The toggle is a labelled button with `aria-pressed`.
+- No sideways scroll at 360px.
+- With JavaScript disabled, the home link and the static page list still work.
 
 ## Project story
 
-> TODO: theme, idea, how it was built.
+Theme: The Last Transmission. Every dead URL was once a living page, and the Internet Archive often caught its final broadcast. Séance holds a séance for the link you followed. If the page ever lived, you see the day it was last seen alive and can visit its ghost. If not, you are tuned to the nearest real pages.
 
 ## AI disclosure
 
-> TODO: list each AI tool used and what it helped with, or state "None". This README was drafted with an AI assistant from the official event page.
+- I used Claude (Anthropic) to brainstorm the concept and draft the PRD.
+- Claude Code wrote the first version of the HTML, CSS, JavaScript and this README from that PRD, using the open-source "taste-skill" design skill (Leonxlnx/taste-skill). It also ran the skill's copy checks.
+- _[Describe your own review, edits and testing here.]_
 
 ## Asset credits
 
-> TODO: fonts, audio, art and libraries used.
+- Fonts: system font stacks only.
+- Audio: generated in the browser with the Web Audio API.
+- Data: the Internet Archive's Wayback Machine APIs.
 
 ## License
 
