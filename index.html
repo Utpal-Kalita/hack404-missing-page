@@ -1,33 +1,28 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A 404 page that holds a séance - Séance</title>
+<title>Séance: a 404 page that asks the archive</title>
 <meta name="description" content="Séance is a 404 page that asks the Internet Archive when a missing page was last seen alive.">
-<meta name="theme-color" content="#0f0f0f">
-<meta name="page-type" content="software">
-<meta name="site-kind" content="software">
-<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23dafa9c' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#08130e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e7f0e9" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seance.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap bar">
-    <a href="/">SÉANCE</a>
-    <nav aria-label="Site"><a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a></nav>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
+    <nav class="links" aria-label="Site"><a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a></nav>
   </div>
 </header>
-<main id="main">
-  <section class="hero" data-enter aria-labelledby="h1"><div class="wrap">
-    <p class="eyebrow">The Last Transmission</p>
-    <h1 id="h1">A 404 page that asks the archive when your page died.</h1>
-    <p class="lede">Follow a dead link on this site and Séance looks the address up in the Wayback Machine. If the page ever lived, you get the day it was last seen alive and a way to its ghost. If not, you get the closest real pages.</p>
-    <p><a class="home" href="/projects.html">See the dead links</a></p>
-  </div></section>
+<main id="main" class="wrap">
+  <h1>Every dead link has a last transmission.</h1>
+  <p class="lede">Follow a broken link on this site and Séance looks the address up in the Wayback Machine. If the page ever lived, you get the date it was last captured and a way to open that copy. If it never did, you get the closest pages that exist.</p>
+  <div class="actions"><a class="btn primary" href="/projects.html">Follow a dead link</a><a class="btn" href="/about.html">How it works</a></div>
 </main>
-  <footer class="closing"><div class="wrap">Séance · a 404 Hackathon entry, 30 November 2026.</div></footer>
+<footer class="foot"><div class="wrap"><p>Séance is an entry for the 404 Hackathon, 30 November 2026. Archive data comes from the Internet Archive’s Wayback Machine.</p></div></footer>
 </body>
 </html>

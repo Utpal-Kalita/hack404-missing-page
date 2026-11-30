@@ -1,5 +1,5 @@
 [
   { "path": "/", "title": "Home", "keywords": ["home", "index", "start", "main", "seance"] },
-  { "path": "/about.html", "title": "About Séance", "keywords": ["about", "team", "who", "story", "contact", "archive", "wayback"] },
-  { "path": "/projects.html", "title": "Projects", "keywords": ["projects", "work", "blog", "posts", "launch", "hackathon", "demo", "ghosts"] }
+  { "path": "/about.html", "title": "How it works", "keywords": ["about", "how", "works", "team", "who", "story", "contact", "archive", "wayback"] },
+  { "path": "/projects.html", "title": "Dead links worth following", "keywords": ["projects", "work", "blog", "posts", "launch", "hackathon", "demo", "ghosts", "dead", "links"] }
 ]

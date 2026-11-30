@@ -1,34 +1,29 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About - Séance</title>
+<title>How it works · Séance</title>
 <meta name="description" content="How Séance works: the Wayback Machine, fuzzy suggestions and three outcomes.">
-<meta name="theme-color" content="#0f0f0f">
-<meta name="page-type" content="software">
-<meta name="site-kind" content="software">
-<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23dafa9c' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#08130e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e7f0e9" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seance.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap bar">
-    <a href="/">SÉANCE</a>
-    <nav aria-label="Site"><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/projects.html">Projects</a></nav>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
+    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/projects.html">Projects</a></nav>
   </div>
 </header>
-<main id="main">
-  <section class="hero" data-enter aria-labelledby="h1"><div class="wrap">
-    <p class="eyebrow">About</p>
-    <h1 id="h1">How the séance works.</h1>
-    <p>Every missing address on this site serves one page with a real HTTP 404. That page shows the path you followed, a way home and up to three real pages ranked by how close their names are to it.</p>
-    <p>Then it asks the Internet Archive's availability API whether the address was ever captured. The answer arrives within three seconds as one of three readings: contact made, a station that never broadcast, or an archive out of range.</p>
-    <p>No server, no login, no tracking. Plain HTML, CSS and JavaScript.</p>
-  </div></section>
+<main id="main" class="wrap">
+  <h1>How the séance works</h1>
+  <p>Every missing address on this site serves one page with a real HTTP 404. It shows the path you followed, a way home, and the real pages whose names come closest to it.</p>
+  <p>Then it asks the Internet Archive’s availability API whether the address was ever captured, and the CDX API for the first capture. Within three seconds it settles into one of three outcomes: contact made, a station that never broadcast, or an archive out of range.</p>
+  <p>There is no server, no login and no tracking. The address you followed is sent to archive.org to look it up, and nothing else leaves your browser.</p>
 </main>
-  <footer class="closing"><div class="wrap">Séance · a 404 Hackathon entry, 30 November 2026.</div></footer>
+<footer class="foot"><div class="wrap"><p>Séance is an entry for the 404 Hackathon, 30 November 2026. Archive data comes from the Internet Archive’s Wayback Machine.</p></div></footer>
 </body>
 </html>

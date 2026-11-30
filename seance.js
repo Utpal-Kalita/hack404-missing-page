@@ -1,23 +1,29 @@
-// Séance: asks the Wayback Machine whether a missing URL ever lived.
+// Séance: asks the Wayback Machine whether a missing URL ever lived, and logs the answer.
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const TIMEOUT = 3000;
+  const SVG = 'http://www.w3.org/2000/svg';
 
-  // ---------- helpers ----------
   // Wayback timestamps are YYYYMMDDhhmmss in UTC; parse by hand.
-  function formatStamp(ts) {
+  function stamp(ts) {
     const s = String(ts || '');
     if (!/^\d{8}/.test(s)) return null;
     const y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
+    const hh = s.slice(8, 10) || '00', mm = s.slice(10, 12) || '00';
     if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    return `${d} ${MONTHS[m - 1]} ${y}`;
+    return { date: `${d} ${MONTHS[m - 1]} ${y}`, time: `${hh}:${mm} UTC`, ms: Date.UTC(y, m - 1, d, +hh, +mm) };
+  }
+  function today() {
+    const n = new Date();
+    return { date: `${n.getUTCDate()} ${MONTHS[n.getUTCMonth()]} ${n.getUTCFullYear()}`,
+      time: `${String(n.getUTCHours()).padStart(2, '0')}:${String(n.getUTCMinutes()).padStart(2, '0')} UTC`, ms: n.getTime() };
   }
 
-  async function fetchJSON(url, ms) {
+  async function fetchJSON(url) {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), ms);
+    const t = setTimeout(() => ctl.abort(), TIMEOUT);
     try {
       const res = await fetch(url, { signal: ctl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -25,32 +31,95 @@
     } finally { clearTimeout(t); }
   }
 
-  // 'archived' with {date, url} | 'never' | 'out' (error / timeout)
-  async function lookup(target) {
-    try {
-      const data = await fetchJSON('https://archive.org/wayback/available?url=' + encodeURIComponent(target), TIMEOUT);
-      const c = data && data.archived_snapshots && data.archived_snapshots.closest;
-      if (c && c.available && c.url) {
-        return { state: 'archived', date: formatStamp(c.timestamp), url: c.url.replace(/^http:/, 'https:') };
-      }
-      return { state: 'never' };
-    } catch (e) { return { state: 'out' }; }
-  }
-
-  async function firstSeen(target) {
-    try {
-      const rows = await fetchJSON('https://web.archive.org/cdx/search/cdx?url=' + encodeURIComponent(target) + '&limit=1&output=json&fl=timestamp', TIMEOUT);
-      return rows && rows[1] ? formatStamp(rows[1][0]) : null;
-    } catch (e) { return null; }
+  // Availability and first capture run side by side, so the wait is one timeout, not two.
+  async function seance(target) {
+    const q = encodeURIComponent(target);
+    const [avail, first] = await Promise.allSettled([
+      fetchJSON('https://archive.org/wayback/available?url=' + q),
+      fetchJSON('https://web.archive.org/cdx/search/cdx?url=' + q + '&limit=1&output=json&fl=timestamp'),
+    ]);
+    if (avail.status !== 'fulfilled') return { state: 'out' };
+    const c = avail.value && avail.value.archived_snapshots && avail.value.archived_snapshots.closest;
+    if (!(c && c.available && c.url)) return { state: 'never' };
+    const last = stamp(c.timestamp);
+    let born = null;
+    if (first.status === 'fulfilled' && Array.isArray(first.value) && first.value[1]) born = stamp(first.value[1][0]);
+    if (born && last && born.ms >= last.ms) born = null;
+    return { state: 'archived', last, born, url: c.url.replace(/^http:/, 'https:') };
   }
 
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
-    for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
-    for (const c of kids) if (c != null) n.append(c);
+    for (const k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    for (const c of kids) if (c != null && c !== false) n.append(c);
+    return n;
+  }
+  function svg(tag, attrs) {
+    const n = document.createElementNS(SVG, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
     return n;
   }
   const manualSearch = (target) => 'https://web.archive.org/web/*/' + encodeURI(target);
+
+  // ---------- copy per outcome ----------
+  const COPY = {
+    archived: ['We made contact.', 'This page is gone, but the Internet Archive caught its last transmission. Open the archived copy to read it.'],
+    never: ['This station never broadcast.', 'The Internet Archive has no capture of this address. It may have been a typo; the pages below are real.'],
+    out: ['The archive is out of range.', 'The Wayback Machine did not answer within 3 seconds, so we cannot say whether this page ever lived.'],
+  };
+
+  // ---------- the signal line: alive from first to last capture, silent since ----------
+  function signalLine(r, now) {
+    const s = svg('svg', { class: 'signal', viewBox: '0 0 1000 56', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    const t0 = (r.born || r.last).ms, span = Math.max(now.ms - t0, 1);
+    const x = (t) => 16 + ((t - t0) / span) * 968;
+    const xb = x(t0), xl = x(r.last.ms), xn = x(now.ms), y = 28;
+    const ns = { 'vector-effect': 'non-scaling-stroke' };
+    if (xl - xb > 1) s.append(svg('line', { class: 'alive', x1: xb, y1: y, x2: xl, y2: y, pathLength: 100, ...ns }));
+    s.append(svg('line', { class: 'silent', x1: xl, y1: y, x2: xn, y2: y, ...ns }));
+    if (r.born) s.append(svg('line', { class: 'tick', x1: xb, y1: 16, x2: xb, y2: 40, ...ns }));
+    s.append(svg('line', { class: 'last', x1: xl - 3, y1: 8, x2: xl - 3, y2: 48, ...ns }));
+    s.append(svg('line', { class: 'last', x1: xl + 3, y1: 8, x2: xl + 3, y2: 48, ...ns }));
+    s.append(svg('line', { class: 'now', x1: xn, y1: 20, x2: xn, y2: 36, ...ns }));
+    return s;
+  }
+
+  function row(cls, when, what) {
+    return el('tr', cls ? { class: cls } : null,
+      el('td', null, when.date, el('span', { class: 'sr' }, ', ' + when.time)),
+      el('td', null, what));
+  }
+
+  function renderLog(r, target, onRetry) {
+    const now = today();
+    const log = $('log');
+    const rows = el('tbody');
+    if (r.state === 'archived') {
+      if (r.born) rows.append(row(null, r.born, 'First capture'));
+      rows.append(row('hot', r.last || now, 'Last transmission'));
+      rows.append(row('quiet', now, 'You tuned in'));
+    } else if (r.state === 'never') {
+      rows.append(row('quiet', now, 'No capture on record'));
+    } else {
+      rows.append(row('quiet', now, 'Archive unreachable'));
+    }
+    const kids = [
+      el('h2', { id: 'log-h', class: 'log-head' }, 'Transmission log', el('span', null, 'Dates in UTC')),
+      r.state === 'archived' && r.last ? signalLine(r, now) : null,
+      el('table', { class: 'rows' },
+        el('thead', { class: r.state === 'archived' ? null : 'sr' }, el('tr', null, el('th', { scope: 'col' }, 'Date'), el('th', { scope: 'col' }, 'Event'))),
+        rows),
+    ];
+    if (r.state === 'out') {
+      const retry = el('button', { class: 'btn quiet', type: 'button' }, 'Try the archive again');
+      retry.addEventListener('click', onRetry);
+      kids.push(el('p', { class: 'log-note' }, 'You can ', el('a', { href: manualSearch(target), rel: 'noopener' }, 'search the Wayback Machine yourself'), ' or ', retry));
+    }
+    if (r.state === 'archived' && !r.born) kids.push(el('p', { class: 'log-note' }, 'The first capture date did not arrive in time.'));
+    log.replaceChildren(...kids.filter(Boolean));
+    log.hidden = false;
+    log.classList.remove('drawn'); void log.offsetWidth; log.classList.add('drawn');
+  }
 
   // ---------- fuzzy suggestions ----------
   function lev(a, b) {
@@ -60,15 +129,12 @@
     let prev = Array.from({ length: n + 1 }, (_, i) => i);
     for (let i = 1; i <= m; i++) {
       const cur = [i];
-      for (let j = 1; j <= n; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      }
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = cur;
     }
     return prev[n];
   }
   const words = (s) => s.toLowerCase().replace(/\.html?$/, '').split(/[^a-z0-9]+/).filter(Boolean);
-
   function score(missing, route) {
     const mw = words(missing);
     if (!mw.length) return 0;
@@ -81,22 +147,20 @@
         const sim = 1 - lev(w, r) / Math.max(w.length, r.length);
         if (sim > best) best = sim;
       }
-      if (best >= 0.6) s += best; // ignore weak matches
+      if (best >= 0.6) s += best;
     }
     return s / mw.length;
   }
-
   function renderSuggestions(routes, missing) {
-    const ranked = routes
+    const ranked = routes.filter((r) => r.path !== '/')
       .map((r, i) => ({ r, s: score(missing, r), i }))
-      .sort((a, b) => b.s - a.s || a.i - b.i)
-      .slice(0, 3);
-    const ul = $('suggestions');
-    ul.replaceChildren(...ranked.map(({ r }) =>
+      .sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 3);
+    $('near-h').textContent = ranked.some((x) => x.s > 0) ? 'Closest real pages' : 'Pages that exist';
+    $('suggestions').replaceChildren(...ranked.map(({ r }) =>
       el('li', null, el('a', { href: r.path }, r.title + ' ', el('code', null, r.path)))));
   }
 
-  // ---------- static hiss (off by default) ----------
+  // ---------- static hiss, off until asked for ----------
   let soundOn = false, actx = null;
   function hiss() {
     if (!soundOn) return;
@@ -110,102 +174,80 @@
       const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
       const g = actx.createGain(); g.gain.value = 0.12;
       src.connect(f).connect(g).connect(actx.destination); src.start();
-    } catch (e) { /* no audio: stay silent */ }
+    } catch (e) { /* no audio available: stay silent */ }
   }
-
-  // ---------- result rendering ----------
-  function resultNodes(res, target, life) {
-    if (res.state === 'archived') {
-      return [
-        el('p', { class: 'label' }, 'Last seen alive'),
-        el('span', { class: 'date' }, res.date || 'a date the archive could not read'),
-        life ? el('p', { class: 'lifespan' }, life) : null,
-        el('p', null, el('a', { href: res.url, rel: 'noopener' }, 'Visit its ghost in the Wayback Machine')),
-      ];
-    }
-    if (res.state === 'never') {
-      return [el('p', null, 'The archive holds no copy of this address. It may have been a typo. The pages below are the closest real ones.')];
-    }
-    return [el('p', null, 'The Wayback Machine did not answer in time. ',
-      el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the archive yourself'), '.')];
-  }
-
-  const HEAD = {
-    archived: 'We made contact.',
-    never: 'This station never broadcast.',
-    out: 'The archive is out of range tonight.',
-  };
-
-  const LEDE = {
-    archived: 'This page is gone, but the Internet Archive caught its last transmission.',
-    never: 'The Internet Archive has no record of this address.',
-    out: 'We could not reach the Internet Archive. The pages below are still here.',
-  };
-
-  async function seanceForHere() {
-    const path = location.pathname + location.search;
-    $('path').textContent = path; // text only, never HTML
-    const target = location.host + location.pathname;
-    const reading = $('reading');
-    reading.dataset.state = 'searching';
-    $('status').hidden = false;
-
-    const res = await lookup(target);
-    let life = null;
-    if (res.state === 'archived') {
-      const born = await firstSeen(target);
-      if (born && born !== res.date) life = `First seen ${born}. Last seen ${res.date}.`;
-    }
-    $('headline').textContent = HEAD[res.state];
-    $('lede').textContent = LEDE[res.state];
-    const out = $('result');
-    out.replaceChildren(...resultNodes(res, target, life).filter(Boolean));
-    out.hidden = false;
-    reading.dataset.state = res.state;
-    document.title = HEAD[res.state].replace(/\.$/, '') + ' · Lost signal (404) - Séance';
-    hiss();
-  }
-
-  function setupOther() {
-    $('other').hidden = false;
-    const form = $('other-form'), input = $('other-url'), err = $('other-err'), out = $('other-result');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      err.textContent = '';
-      let raw = input.value.trim();
-      if (!raw) { err.textContent = 'Paste a link first.'; input.focus(); return; }
-      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
-      let u;
-      try { u = new URL(raw); } catch (_) { err.textContent = 'That does not look like a web address.'; input.focus(); return; }
-      if (!u.hostname.includes('.')) { err.textContent = 'That does not look like a web address.'; input.focus(); return; }
-      const target = u.host + u.pathname + u.search;
-      out.replaceChildren(el('p', { class: 'status' }, 'Searching the archive…'));
-      const res = await lookup(target);
-      out.replaceChildren(el('div', { class: 'result' },
-        el('p', null, el('strong', null, HEAD[res.state])),
-        ...resultNodes(res, target, null).filter(Boolean)));
-      hiss();
-    });
-  }
-
   function setupSound() {
     const b = $('sound');
     b.hidden = false;
     b.addEventListener('click', () => {
       soundOn = !soundOn;
       b.setAttribute('aria-pressed', String(soundOn));
-      b.textContent = soundOn ? 'Sound on' : 'Sound off';
       if (soundOn) hiss();
     });
   }
 
-  // ---------- boot ----------
+  // ---------- this page ----------
+  async function run() {
+    const target = location.host + location.pathname;
+    $('searching').hidden = false;
+    $('log').hidden = true;
+    const r = await seance(target);
+    $('searching').hidden = true;
+    const [h, l] = COPY[r.state];
+    $('headline').textContent = h;
+    $('lede').textContent = l;
+    document.title = h.replace(/\.$/, '') + ' · Lost signal (404) · Séance';
+    const old = $('ghost'); if (old) old.remove();
+    if (r.state === 'archived') {
+      $('actions').append(el('a', { class: 'btn primary', id: 'ghost', href: r.url, rel: 'noopener' }, 'Open the archived copy'));
+    }
+    renderLog(r, target, run);
+    $('announce').textContent = h + (r.state === 'archived' && r.last ? ` Last transmission ${r.last.date}.` : '');
+    hiss();
+  }
+
+  function setupOther() {
+    $('other').hidden = false;
+    const form = $('other-form'), input = $('other-url'), err = $('other-err'), out = $('other-out');
+    const btn = form.querySelector('button');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      err.textContent = '';
+      let raw = input.value.trim();
+      const bad = (m) => { err.textContent = m; input.setAttribute('aria-invalid', 'true'); input.focus(); };
+      if (!raw) return bad('Paste a link first.');
+      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+      let u;
+      try { u = new URL(raw); } catch (_) { return bad('That is not a web address. Try something like example.com/old-page.'); }
+      if (!u.hostname.includes('.')) return bad('That is not a web address. Try something like example.com/old-page.');
+      input.removeAttribute('aria-invalid');
+      const target = u.host + u.pathname + u.search;
+      btn.disabled = true; btn.textContent = 'Asking…';
+      out.replaceChildren(el('p', { class: 'searching' }, 'Searching the archive…'));
+      const r = await seance(target);
+      btn.disabled = false; btn.textContent = 'Ask the archive';
+      const kids = [el('p', null, el('strong', null, COPY[r.state][0]), ' ', el('code', null, target))];
+      if (r.state === 'archived' && r.last) {
+        kids.push(el('p', null, 'Last transmission ', el('strong', null, r.last.date), r.born ? `, first captured ${r.born.date}.` : '.'));
+        kids.push(el('p', null, el('a', { href: r.url, rel: 'noopener' }, 'Open the archived copy')));
+      } else if (r.state === 'out') {
+        kids.push(el('p', null, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the Wayback Machine yourself')));
+      } else {
+        kids.push(el('p', null, 'The archive has no capture of this address.'));
+      }
+      out.replaceChildren(...kids);
+      hiss();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    $('path').textContent = location.pathname + location.search; // text only, never HTML
     setupSound();
     setupOther();
     fetch('/routes.json').then((r) => r.json())
       .then((routes) => renderSuggestions(routes, location.pathname))
       .catch(() => { /* keep the static list */ });
-    seanceForHere();
+    run();
   });
 })();
