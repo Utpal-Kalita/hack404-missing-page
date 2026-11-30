@@ -81,7 +81,7 @@ The ghost pages still need planting: publish them, archive each with https://web
 4. A form lets you hold a séance for any other dead link.
 5. A static hiss plays on the reveal. Sound is off by default.
 
-The whole site is about 23 KB, with no framework and no build step.
+The whole site is about 75 KB including fonts, with no framework and no build step.
 
 ### How to run locally
 
@@ -110,7 +110,7 @@ Theme: The Last Transmission. Every dead URL was once a living page, and the Int
 
 ## Asset credits
 
-- Fonts: system font stacks only.
+- Fonts: Host Grotesk and JetBrains Mono (SIL Open Font License), self-hosted in `/fonts`. The palette and type pairing were dealt by taste-skill.
 - Audio: generated in the browser with the Web Audio API.
 - Data: the Internet Archive's Wayback Machine APIs.
 

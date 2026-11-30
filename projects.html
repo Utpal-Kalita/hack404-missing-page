@@ -1,24 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="sharp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects - Séance</title>
 <meta name="description" content="Dead links on this site that the Wayback Machine remembers.">
-<meta name="theme-color" content="#0c0b09">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23f0b247' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23dafa9c' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/seance.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-  <header class="bar">
+<header class="nav">
+  <div class="wrap bar">
     <a href="/">SÉANCE</a>
     <nav aria-label="Site"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html" aria-current="page">Projects</a></nav>
-  </header>
-  <main id="main">
+  </div>
+</header>
+<main id="main">
+  <section class="hero" data-enter aria-labelledby="h1"><div class="wrap">
     <p class="eyebrow">Projects</p>
-    <h1>Dead links worth following.</h1>
+    <h1 id="h1">Dead links worth following.</h1>
     <p class="lede">These pages were published, archived, then deleted. Open one to hold a séance for it.</p>
     <ul class="list">
       <li><a href="/ghosts/summer-launch">The summer launch <code>/ghosts/summer-launch</code></a></li>
@@ -26,8 +31,8 @@
       <li><a href="/ghosts/radio-silence">Radio silence <code>/ghosts/radio-silence</code></a></li>
       <li><a href="/this/never/existed">A page that never existed <code>/this/never/existed</code></a></li>
     </ul>
-  </main>
-  <footer>Séance · a 404 Hackathon entry, 30 November 2026.</footer>
-</div>
+  </div></section>
+</main>
+  <footer class="closing"><div class="wrap">Séance · a 404 Hackathon entry, 30 November 2026.</div></footer>
 </body>
 </html>
