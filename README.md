@@ -4,7 +4,7 @@ Entry repo for the **404 Hackathon: "The missing page files"** by haX.baby.
 
 - Event page: https://hax.baby/hack404
 - Official problem statement: https://hax.baby/hack404/problem
-- Status: work in progress. The project idea is not written here yet.
+- Status: built and tested locally. Not deployed yet; the demo dead links are not planted in the Wayback Machine yet.
 
 ## The challenge (from the official problem statement)
 
@@ -55,65 +55,74 @@ Mandatory pass/fail gates: missing routes render the custom 404, document status
 
 ## Séance
 
-A 404 page that holds a séance for the missing URL. It asks the Internet Archive whether the page ever lived and, if it did, shows the day it was last seen alive with a link to its ghost. If it never lived, it tunes you to the closest real pages. "Return home" is always the first thing on screen.
+A 404 page that asks the Internet Archive when the missing page was last seen. If the page ever lived, a departure board posts its real capture dates and a sign leads to its archived copy. If it never existed, signs point to the closest real pages. "Return home" is always the first sign.
 
-World: **Haunted**. Theme: **The Last Transmission**.
+Theme: **The Last Transmission**. A dead link is a missed departure, and the page is styled as airport wayfinding: sign yellow, sign black, white pictograms, arrows locked to the edge.
 
 Live site: _TBD_
 
 ### Try these dead links
 
-The ghost pages still need planting: publish them, archive each with https://web.archive.org/save, then delete them.
+The ghost pages still need planting: publish them, save each one with https://web.archive.org/save, then delete them.
 
-- `/ghosts/summer-launch` (archived; to be planted)
-- `/ghosts/first-transmission` (archived; to be planted)
-- `/ghosts/radio-silence` (archived; to be planted)
-- `/this/never/existed` (never existed)
+- `/ghosts/summer-launch`, `/ghosts/first-transmission` and `/ghosts/radio-silence` will show the archived state once planted.
+- `/this/never/existed` shows the never-existed state.
 
 ### How it works
 
 1. The host serves `404.html` with HTTP 404 for every unknown path. Asset paths are absolute (`/seance.css`), so the page works at any depth.
-2. The missing path is shown as text, never HTML. The three nearest pages from `routes.json` are ranked by edit distance and keyword overlap on the path's words.
-3. `seance.js` calls `https://archive.org/wayback/available` with a 3-second `AbortController` timeout. It then settles into one of three states:
-   - **We made contact:** "Last seen alive" with the date, plus a "First seen" date from the CDX API.
-   - **This station never broadcast:** no snapshot exists.
-   - **The archive is out of range tonight:** the lookup errored or timed out. A manual archive search link is shown.
-4. A form lets you hold a séance for any other dead link.
-5. A static hiss plays on the reveal. Sound is off by default.
+2. The missing path is shown as text, never HTML. The real pages in `routes.json` are ranked by edit distance and keyword overlap and shown as "From here to" signs.
+3. `seance.js` calls the Wayback availability API and the CDX API (for the first capture) side by side, with a 3-second timeout. The page then settles into one of three states:
 
-The whole site is about 75 KB including fonts, with no framework and no build step.
+   | State | Headline | What the visitor gets |
+   | --- | --- | --- |
+   | Archived | "We made contact." | A board with the first capture, last capture and today, plus an "Open the archived copy" sign showing its real age |
+   | Never existed | "This page never existed." | The signs to real pages, moved above the board |
+   | Out of range | "The archive is out of range." | The signs to real pages, a manual archive search link and a retry |
+
+4. A minimal walking-figure game: tap or press Space to walk toward a gate sign showing the dead page's address, jumping suitcases. Distance is counted in the real days since the last capture. It never starts on its own.
+5. Sound is off by default. When turned on, a two-note chime plays when the board settles, with small blips in the game.
+6. A form lets you look up any other dead link.
+
+Plain HTML, CSS and JavaScript, with no framework and no build step. The site is about 84 KB including self-hosted fonts.
 
 ### How to run locally
 
-Serve the folder with any static server that returns `404.html` for unknown paths. Netlify, GitHub Pages and Vercel all do this by default. Check with `curl -I <site>/does-not-exist` and look for `404`.
+Serve the folder with any static server that returns `404.html` for unknown paths. Netlify, GitHub Pages and Vercel all do this. Check with `curl -I <site>/does-not-exist` and look for `404`.
 
 ### Accessibility
 
 - One `<h1>`, a `<main>` landmark, and real links and buttons.
-- "Return home" is the first stop when you press Tab, and every focus ring is visible.
-- The archive result sits in an `aria-live="polite"` region, so screen readers announce it when it arrives.
-- Under `prefers-reduced-motion` there is no fade and no blinking cursor.
-- Amber or ink on near-black or paper, at 4.5:1 contrast or better. The page follows the system light/dark setting.
-- Sound is off by default. The toggle is a labelled button with `aria-pressed`.
-- No sideways scroll at 360px.
-- With JavaScript disabled, the home link and the static page list still work.
+- "Return home" is the first sign and the first stop after the site links; focus rings are visible.
+- The result is announced through an `aria-live` region. Board characters have a plain-text copy for screen readers.
+- Under `prefers-reduced-motion`, the board's flip animation and the sign motion stop.
+- Black on sign yellow is about 13:1; secondary text is 8.7:1.
+- Every target is at least 44px. Nothing scrolls sideways at 320px or at 200% text.
+- With JavaScript disabled, Return home and the static signs to real pages still work.
 
 ## Project story
 
-Theme: The Last Transmission. Every dead URL was once a living page, and the Internet Archive often caught its final broadcast. Séance holds a séance for the link you followed. If the page ever lived, you see the day it was last seen alive and can visit its ghost. If not, you are tuned to the nearest real pages.
+Theme: The Last Transmission. Every dead URL was once a living page, and the Internet Archive often caught its final departure. Séance treats a broken link like a missed flight. It posts the real dates the archive saw the page, gives you a sign to its archived copy, and signs the way to pages that still exist. Built in an afternoon with plain HTML, CSS and JavaScript, the Wayback Machine APIs, and a static host that serves a real 404.
 
 ## AI disclosure
 
 - I used Claude (Anthropic) to brainstorm the concept and draft the PRD.
-- Claude Code wrote the first version of the HTML, CSS, JavaScript and this README from that PRD, using the open-source "taste-skill" design skill (Leonxlnx/taste-skill). It also ran the skill's copy checks.
+- Claude Code wrote the HTML, CSS, JavaScript and this README from that PRD. It used two open-source design skills:
+  - taste-skill (Leonxlnx/taste-skill)
+  - Impeccable, for design critique, audit, redesign and review
 - _[Describe your own review, edits and testing here.]_
 
 ## Asset credits
 
-- Fonts: Host Grotesk and JetBrains Mono (SIL Open Font License), self-hosted in `/fonts`. The palette and type pairing were dealt by taste-skill.
+- Fonts:
+  - Hind, by the Indian Type Foundry
+  - Red Hat Mono, by Red Hat
+
+  Both are under the SIL Open Font License and self-hosted in `/fonts`.
+- Icons and pictograms: drawn for this project as SVG and canvas.
 - Audio: generated in the browser with the Web Audio API.
 - Data: the Internet Archive's Wayback Machine APIs.
 
 ## License
 
-MIT (to be added with the first code commit).
+MIT (to be added).
