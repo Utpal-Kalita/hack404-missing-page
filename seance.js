@@ -250,7 +250,8 @@
       ctx.fillStyle = ink; ctx.fillRect(x, 30, 4, GROUND - 30);
       ctx.fillRect(x - 96, 30, 100, 24);
       ctx.fillStyle = yellow; ctx.font = '600 12px "Red Hat Mono", monospace'; ctx.textAlign = 'left';
-      ctx.fillText(gatePath.length > 12 ? '…' + gatePath.slice(-11) : gatePath, x - 90, 46);
+      const seg = gatePath.split('/').filter(Boolean).pop() || '/';
+      ctx.fillText(seg.length > 12 ? seg.slice(0, 11) + '…' : seg, x - 90, 46);
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
@@ -300,7 +301,8 @@
     document.title = h.replace(/\.$/, '') + ' · Page not found (404) · Séance';
     const old = $('ghost'); if (old) old.remove();
     if (r.state === 'archived') {
-      const g = sign(r.url, 'out', 'Open the archived copy', r.last ? `Captured ${r.last.date} · ${age(r.last.ms)} ago` : 'Wayback Machine');
+      const g = sign(r.url, 'out', 'Open the archived copy', r.last ? `Wayback Machine · captured ${r.last.date}` : 'Wayback Machine', 'overhead');
+      if (r.last) g.append(el('span', { class: 'code' }, age(r.last.ms) + ' ago'));
       g.id = 'ghost'; g.rel = 'noopener';
       $('signs').append(g);
     }
