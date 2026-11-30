@@ -127,7 +127,6 @@
       const rows = el('tbody');
       if (r.state === 'archived') {
         if (r.born) rows.append(row(null, r.born, 'First capture'));
-        rows.append(row('hot', r.last || now, 'Last transmission'));
         rows.append(row('quiet', now, 'You tuned in'));
       } else {
         rows.append(row('quiet', now, r.state === 'never' ? 'No capture on record' : 'Archive unreachable'));
@@ -137,9 +136,9 @@
         rows));
     }
     if (r.state === 'out') {
-      const retry = el('button', { class: 'btn quiet', type: 'button' }, 'Try the archive again');
+      const retry = el('button', { class: 'linkbtn', type: 'button' }, 'try again');
       retry.addEventListener('click', onRetry);
-      kids.push(el('p', { class: 'log-note' }, 'You can ', el('a', { href: manualSearch(target), rel: 'noopener' }, 'search the Wayback Machine yourself'), ' or ', retry));
+      kids.push(el('p', { class: 'log-note' }, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the archive yourself'), ' or ', retry, '.'));
     }
     if (r.state === 'archived' && !r.born) kids.push(el('p', { class: 'log-note' }, 'The first capture date did not arrive in time.'));
     log.replaceChildren(...kids.filter(Boolean));

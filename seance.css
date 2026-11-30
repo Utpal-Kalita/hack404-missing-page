@@ -80,7 +80,7 @@ a:hover { text-decoration-thickness: 2px; }
 .links a { color: var(--dim); text-decoration: none; font-size: .9375rem; padding: .75rem 0; }
 .links a:hover, .links a[aria-current] { color: var(--ink); }
 
-.toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--dim); font: 500 .875rem/1 var(--mono); cursor: pointer; }
+.toggle { min-height: 44px; padding: 0; border: 0; background: none; color: var(--dim); font: 500 .9375rem/1 var(--sans); cursor: pointer; }
 .toggle:hover { color: var(--ink); }
 .toggle[aria-pressed="true"] { color: var(--signal); }
 
@@ -141,7 +141,7 @@ p { margin: 0 0 1rem; max-width: 65ch; }
 .entry { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .1rem 1rem; margin: 0 0 .5rem; max-width: none; }
 .entry-what { grid-column: 1 / -1; font-size: .9375rem; color: var(--amber); }
 .entry-date { font: 700 clamp(2.6rem, 9vw, 4.5rem)/.95 var(--display); letter-spacing: -.02em; color: var(--amber); text-shadow: var(--bloom-amber); }
-.entry-time { font: 500 1rem/1 var(--mono); color: var(--amber); }
+.entry-time { font: 500 1rem/1 var(--mono); color: var(--amber); white-space: nowrap; }
 .signal { display: block; width: 100%; height: 96px; }
 .signal line { fill: none; }
 .signal .alive { stroke: var(--signal); stroke-width: 2.5; filter: var(--bloom-signal); }
@@ -161,12 +161,16 @@ p { margin: 0 0 1rem; max-width: 65ch; }
 .rows .quiet td { color: var(--dim); }
 .log-note { padding: .7rem .9rem; margin: 0; max-width: none; font-size: .9375rem; color: var(--dim); }
 .rows + .log-note { border-top: 1px solid var(--rule); }
-.log-note .btn { margin-left: .25rem; }
+.linkbtn { padding: 0; border: 0; background: none; font: inherit; color: var(--signal); text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; cursor: pointer; min-height: 24px; }
+.linkbtn:hover { text-decoration-thickness: 2px; }
+.log[data-state="searching"] { min-height: 9rem; }
 @media (max-width: 30rem) {
   .rows tr { display: block; padding: .6rem .9rem; border-bottom: 1px solid var(--rule); }
   .rows tr:last-child { border-bottom: 0; }
   .rows td { display: block; padding: 0; border: 0; width: auto; }
   .rows .stamp { font-size: .875rem; }
+  .entry { grid-template-columns: 1fr; }
+  .entry-date { white-space: nowrap; font-size: clamp(2.2rem, 11vw, 3rem); }
 }
 
 /* Short states need less screen. */
