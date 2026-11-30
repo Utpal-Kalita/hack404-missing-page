@@ -68,48 +68,74 @@
     out: ['The archive is out of range.', 'The Wayback Machine did not answer within 3 seconds, so we cannot say whether this page ever lived.'],
   };
 
-  // ---------- the signal line: alive from first to last capture, silent since ----------
+  // ---------- the signal line: state carried by line form ----------
+  // archived: solid from first to last capture, doubled amber mark, dashed silence to now.
+  // never: dashed silence end to end. out: a broken line. searching: a sweeping trace.
+  const W = 1000, H = 96, Y = 48, X0 = 16, X1 = 984;
   function signalLine(r, now) {
-    const s = svg('svg', { class: 'signal', viewBox: '0 0 1000 56', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
-    const t0 = (r.born || r.last).ms, span = Math.max(now.ms - t0, 1);
-    const x = (t) => 16 + ((t - t0) / span) * 968;
-    const xb = x(t0), xl = x(r.last.ms), xn = x(now.ms), y = 28;
+    const s = svg('svg', { class: 'signal', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
     const ns = { 'vector-effect': 'non-scaling-stroke' };
-    if (xl - xb > 1) s.append(svg('line', { class: 'alive', x1: xb, y1: y, x2: xl, y2: y, pathLength: 100, ...ns }));
-    s.append(svg('line', { class: 'silent', x1: xl, y1: y, x2: xn, y2: y, ...ns }));
-    if (r.born) s.append(svg('line', { class: 'tick', x1: xb, y1: 16, x2: xb, y2: 40, ...ns }));
-    s.append(svg('line', { class: 'last', x1: xl - 3, y1: 8, x2: xl - 3, y2: 48, ...ns }));
-    s.append(svg('line', { class: 'last', x1: xl + 3, y1: 8, x2: xl + 3, y2: 48, ...ns }));
-    s.append(svg('line', { class: 'now', x1: xn, y1: 20, x2: xn, y2: 36, ...ns }));
+    const line = (cls, a, b, extra) => s.append(svg('line', { class: cls, x1: a, y1: Y, x2: b, y2: Y, ...ns, ...(extra || {}) }));
+    const tick = (cls, x, h) => s.append(svg('line', { class: cls, x1: x, y1: Y - h, x2: x, y2: Y + h, ...ns }));
+    if (r.state === 'searching') {
+      line('silent', X0, X1);
+      s.append(svg('line', { class: 'sweep', x1: X0, y1: Y, x2: X0 + 120, y2: Y, ...ns }));
+      return s;
+    }
+    if (r.state === 'never') { line('silent', X0, X1); tick('now', X1, 10); return s; }
+    if (r.state === 'out') {
+      for (let a = X0; a < X1; a += 140) line('broken', a, Math.min(a + 70, X1));
+      tick('now', X1, 10);
+      return s;
+    }
+    const t0 = (r.born || r.last).ms, span = Math.max(now.ms - t0, 1);
+    const x = (t) => X0 + ((t - t0) / span) * (X1 - X0);
+    const xb = x(t0), xl = x(r.last.ms);
+    if (xl - xb > 1) line('alive', xb, xl, { pathLength: 100 });
+    line('silent', xl, X1);
+    if (r.born) tick('tick', xb, 14);
+    tick('last', xl - 4, 30); tick('last', xl + 4, 30);
+    tick('now', X1, 10);
     return s;
   }
 
+  const pad = (n) => String(n).padStart(2, '0');
+  function logStamp(when) {
+    const d = new Date(when.ms);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+  }
   function row(cls, when, what) {
     return el('tr', cls ? { class: cls } : null,
-      el('td', null, when.date, el('span', { class: 'sr' }, ', ' + when.time)),
-      el('td', null, what));
+      el('td', { class: 'stamp' }, el('time', { datetime: new Date(when.ms).toISOString() }, logStamp(when))),
+      el('td', { class: 'event' }, what));
   }
 
   function renderLog(r, target, onRetry) {
     const now = today();
     const log = $('log');
-    const rows = el('tbody');
-    if (r.state === 'archived') {
-      if (r.born) rows.append(row(null, r.born, 'First capture'));
-      rows.append(row('hot', r.last || now, 'Last transmission'));
-      rows.append(row('quiet', now, 'You tuned in'));
-    } else if (r.state === 'never') {
-      rows.append(row('quiet', now, 'No capture on record'));
+    log.dataset.state = r.state;
+    const kids = [el('h2', { id: 'log-h', class: 'log-head' }, 'Transmission log', el('span', null, 'Times in UTC'))];
+    kids.push(el('div', { class: 'screen' },
+      r.state === 'archived' && r.last ? el('p', { class: 'entry' },
+        el('span', { class: 'entry-what' }, 'Last transmission'),
+        el('time', { class: 'entry-date', datetime: new Date(r.last.ms).toISOString() }, r.last.date),
+        el('span', { class: 'entry-time' }, r.last.time)) : null,
+      signalLine(r, now)));
+    if (r.state === 'searching') {
+      kids.push(el('p', { class: 'log-note' }, 'Searching the archive for this address…'));
     } else {
-      rows.append(row('quiet', now, 'Archive unreachable'));
+      const rows = el('tbody');
+      if (r.state === 'archived') {
+        if (r.born) rows.append(row(null, r.born, 'First capture'));
+        rows.append(row('hot', r.last || now, 'Last transmission'));
+        rows.append(row('quiet', now, 'You tuned in'));
+      } else {
+        rows.append(row('quiet', now, r.state === 'never' ? 'No capture on record' : 'Archive unreachable'));
+      }
+      kids.push(el('table', { class: 'rows' },
+        el('thead', { class: 'sr' }, el('tr', null, el('th', { scope: 'col' }, 'Time'), el('th', { scope: 'col' }, 'Event'))),
+        rows));
     }
-    const kids = [
-      el('h2', { id: 'log-h', class: 'log-head' }, 'Transmission log', el('span', null, 'Dates in UTC')),
-      r.state === 'archived' && r.last ? signalLine(r, now) : null,
-      el('table', { class: 'rows' },
-        el('thead', { class: r.state === 'archived' ? null : 'sr' }, el('tr', null, el('th', { scope: 'col' }, 'Date'), el('th', { scope: 'col' }, 'Event'))),
-        rows),
-    ];
     if (r.state === 'out') {
       const retry = el('button', { class: 'btn quiet', type: 'button' }, 'Try the archive again');
       retry.addEventListener('click', onRetry);
@@ -118,7 +144,7 @@
     if (r.state === 'archived' && !r.born) kids.push(el('p', { class: 'log-note' }, 'The first capture date did not arrive in time.'));
     log.replaceChildren(...kids.filter(Boolean));
     log.hidden = false;
-    log.classList.remove('drawn'); void log.offsetWidth; log.classList.add('drawn');
+    if (r.state !== 'searching') { log.classList.remove('drawn'); void log.offsetWidth; log.classList.add('drawn'); }
   }
 
   // ---------- fuzzy suggestions ----------
@@ -182,6 +208,7 @@
     b.addEventListener('click', () => {
       soundOn = !soundOn;
       b.setAttribute('aria-pressed', String(soundOn));
+      b.textContent = soundOn ? 'Sound: on' : 'Sound: off';
       if (soundOn) hiss();
     });
   }
@@ -189,10 +216,8 @@
   // ---------- this page ----------
   async function run() {
     const target = location.host + location.pathname;
-    $('searching').hidden = false;
-    $('log').hidden = true;
+    renderLog({ state: 'searching' }, target, run);
     const r = await seance(target);
-    $('searching').hidden = true;
     const [h, l] = COPY[r.state];
     $('headline').textContent = h;
     $('lede').textContent = l;
@@ -224,7 +249,7 @@
       input.removeAttribute('aria-invalid');
       const target = u.host + u.pathname + u.search;
       btn.disabled = true; btn.textContent = 'Asking…';
-      out.replaceChildren(el('p', { class: 'searching' }, 'Searching the archive…'));
+      out.replaceChildren(el('p', { class: 'lede' }, 'Searching the archive…'));
       const r = await seance(target);
       btn.disabled = false; btn.textContent = 'Ask the archive';
       const kids = [el('p', null, el('strong', null, COPY[r.state][0]), ' ', el('code', null, target))];

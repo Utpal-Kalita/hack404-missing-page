@@ -17,18 +17,17 @@
 <header class="top">
   <div class="wrap">
     <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
-    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a><button class="btn quiet" type="button" id="sound" aria-pressed="false" hidden>Static hiss</button></nav>
+    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a><button class="toggle" type="button" id="sound" aria-pressed="false" hidden>Sound: off</button></nav>
   </div>
 </header>
 <main id="main" class="wrap">
   <h1 id="headline">This page has gone quiet.</h1>
   <p class="lede" id="lede">Nothing answers at this address. Asking the Internet Archive whether it ever lived.</p>
-  <code class="path" id="path">/</code>
+  <p class="station"><span>Address</span> <code id="path">/</code></p>
   <div class="actions" id="actions">
     <a class="btn primary" href="/">Return home</a>
   </div>
 
-  <p class="searching" id="searching" hidden>Searching the archive…</p>
   <noscript><p class="lede">The archive lookup needs JavaScript. Return home and the pages below still work.</p></noscript>
   <section class="log" id="log" aria-labelledby="log-h" hidden></section>
   <div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
