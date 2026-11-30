@@ -3,7 +3,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const TIMEOUT = 3000;
+  const TIMEOUT = 6000;
 
   // ---------- time ----------
   // Wayback timestamps are YYYYMMDDhhmmss in UTC; parse by hand.
