@@ -114,7 +114,7 @@ Theme: The Last Transmission. Every dead URL was once a living page, and the Int
   - Impeccable, for design critique, audit, redesign and review
 - The idea and direction are mine: the Séance PRD (Wayback lookup, three states, dead-link suggestions) is my own brief.
 - My AI assistant (Instinct) created this repository, deployed the site to Cloudflare Workers, planted the four ghost pages and saved them to the Wayback Machine, and tested the result (404 status on shallow and nested paths, ghost pages, 360px width, keyboard, reduced motion, Lighthouse).
-- A one-line change to the archive timeout (3 to 6 seconds) came from that testing.
+- Two small code changes came from that testing, both made by the assistant: the archive timeout (3 to 6 seconds) and keeping slashes raw in the Wayback lookup.
 
 ## Asset credits
 
