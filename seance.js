@@ -1,26 +1,25 @@
-// Séance: asks the Wayback Machine whether a missing URL ever lived, and logs the answer.
+// Séance: asks the Wayback Machine whether a missing URL ever lived, and posts the answer on a departure board.
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const TIMEOUT = 3000;
-  const SVG = 'http://www.w3.org/2000/svg';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---------- time ----------
   // Wayback timestamps are YYYYMMDDhhmmss in UTC; parse by hand.
   function stamp(ts) {
     const s = String(ts || '');
     if (!/^\d{8}/.test(s)) return null;
     const y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
-    const hh = s.slice(8, 10) || '00', mm = s.slice(10, 12) || '00';
+    const hh = +(s.slice(8, 10) || 0), mm = +(s.slice(10, 12) || 0);
     if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    return { date: `${d} ${MONTHS[m - 1]} ${y}`, time: `${hh}:${mm} UTC`, ms: Date.UTC(y, m - 1, d, +hh, +mm) };
+    return { date: `${d} ${MONTHS[m - 1]} ${y}`, ms: Date.UTC(y, m - 1, d, hh, mm) };
   }
-  function today() {
-    const n = new Date();
-    return { date: `${n.getUTCDate()} ${MONTHS[n.getUTCMonth()]} ${n.getUTCFullYear()}`,
-      time: `${String(n.getUTCHours()).padStart(2, '0')}:${String(n.getUTCMinutes()).padStart(2, '0')} UTC`, ms: n.getTime() };
-  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const boardTime = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
 
+  // ---------- archive ----------
   async function fetchJSON(url) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), TIMEOUT);
@@ -30,8 +29,7 @@
       return await res.json();
     } finally { clearTimeout(t); }
   }
-
-  // Availability and first capture run side by side, so the wait is one timeout, not two.
+  // Availability and first capture run side by side: one timeout, not two.
   async function seance(target) {
     const q = encodeURIComponent(target);
     const [avail, first] = await Promise.allSettled([
@@ -47,106 +45,85 @@
     if (born && last && born.ms >= last.ms) born = null;
     return { state: 'archived', last, born, url: c.url.replace(/^http:/, 'https:') };
   }
+  const manualSearch = (target) => 'https://web.archive.org/web/*/' + encodeURI(target);
 
+  // ---------- dom ----------
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
     for (const k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
     for (const c of kids) if (c != null && c !== false) n.append(c);
     return n;
   }
-  function svg(tag, attrs) {
-    const n = document.createElementNS(SVG, tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    return n;
+  const ICON = {
+    left: 'M20 12H5M11 5l-7 7 7 7',
+    right: 'M4 12h15M13 5l7 7-7 7',
+    out: 'M7 17L18 6M9 6h9v9',
+  };
+  function sign(href, icon, title, sub, cls) {
+    const a = el('a', { class: 'sign' + (cls ? ' ' + cls : ''), href });
+    a.innerHTML = `<span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[icon]}"/></svg></span>`;
+    a.append(el('span', null, el('strong', null, title), el('small', null, sub)));
+    return a;
   }
-  const manualSearch = (target) => 'https://web.archive.org/web/*/' + encodeURI(target);
+  // Each character is its own flap, so the row settles like a split-flap board.
+  function flaps(text, start) {
+    const f = document.createDocumentFragment();
+    f.append(el('span', { class: 'sr' }, text));
+    const vis = el('span', { 'aria-hidden': 'true' });
+    [...text].forEach((ch, i) => vis.append(el('span', { class: 'flip', style: `--i:${start + i}` }, ch === ' ' ? ' ' : ch)));
+    f.append(vis);
+    return f;
+  }
 
-  // ---------- copy per outcome ----------
+  // ---------- copy ----------
   const COPY = {
-    archived: ['We made contact.', 'This page is gone, but the Internet Archive caught its last transmission. Open the archived copy to read it.'],
-    never: ['This station never broadcast.', 'The Internet Archive has no capture of this address. It may have been a typo; the pages below are real.'],
+    archived: ['We made contact.', 'The page is gone, but the Internet Archive caught its last departure. Its archived copy is still there.'],
+    never: ['This page never existed.', 'The Internet Archive has no capture of this address. It may have been a typo; the signs below lead to real pages.'],
     out: ['The archive is out of range.', 'The Wayback Machine did not answer within 3 seconds, so we cannot say whether this page ever lived.'],
   };
 
-  // ---------- the signal line: state carried by line form ----------
-  // archived: solid from first to last capture, doubled amber mark, dashed silence to now.
-  // never: dashed silence end to end. out: a broken line. searching: a sweeping trace.
-  const W = 1000, H = 96, Y = 48, X0 = 16, X1 = 984;
-  function signalLine(r, now) {
-    const s = svg('svg', { class: 'signal', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
-    const ns = { 'vector-effect': 'non-scaling-stroke' };
-    const line = (cls, a, b, extra) => s.append(svg('line', { class: cls, x1: a, y1: Y, x2: b, y2: Y, ...ns, ...(extra || {}) }));
-    const tick = (cls, x, h) => s.append(svg('line', { class: cls, x1: x, y1: Y - h, x2: x, y2: Y + h, ...ns }));
+  // ---------- the board ----------
+  function renderBoard(r, target, onRetry) {
+    const b = $('board');
+    b.hidden = false;
+    b.classList.remove('drawn');
+    const head = el('h2', { id: 'board-h' }, 'Departures for this address', el('span', null, 'UTC'));
     if (r.state === 'searching') {
-      line('silent', X0, X1);
-      s.append(svg('line', { class: 'sweep', x1: X0, y1: Y, x2: X0 + 120, y2: Y, ...ns }));
-      return s;
+      b.replaceChildren(head, el('p', { class: 'wait' }, 'Checking the archive…'));
+      return;
     }
-    if (r.state === 'never') { line('silent', X0, X1); tick('now', X1, 10); return s; }
-    if (r.state === 'out') {
-      for (let a = X0; a < X1; a += 140) line('broken', a, Math.min(a + 70, X1));
-      tick('now', X1, 10);
-      return s;
-    }
-    const t0 = (r.born || r.last).ms, span = Math.max(now.ms - t0, 1);
-    const x = (t) => X0 + ((t - t0) / span) * (X1 - X0);
-    const xb = x(t0), xl = x(r.last.ms);
-    if (xl - xb > 1) line('alive', xb, xl, { pathLength: 100 });
-    line('silent', xl, X1);
-    if (r.born) tick('tick', xb, 14);
-    tick('last', xl - 4, 30); tick('last', xl + 4, 30);
-    tick('now', X1, 10);
-    return s;
-  }
-
-  const pad = (n) => String(n).padStart(2, '0');
-  function logStamp(when) {
-    const d = new Date(when.ms);
-    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
-  }
-  function row(cls, when, what) {
-    return el('tr', cls ? { class: cls } : null,
-      el('td', { class: 'stamp' }, el('time', { datetime: new Date(when.ms).toISOString() }, logStamp(when))),
-      el('td', { class: 'event' }, what));
-  }
-
-  function renderLog(r, target, onRetry) {
-    const now = today();
-    const log = $('log');
-    log.dataset.state = r.state;
-    const kids = [el('h2', { id: 'log-h', class: 'log-head' }, 'Transmission log', el('span', null, 'Times in UTC'))];
-    kids.push(el('div', { class: 'screen' },
-      r.state === 'archived' && r.last ? el('p', { class: 'entry' },
-        el('span', { class: 'entry-what' }, 'Last transmission'),
-        el('time', { class: 'entry-date', datetime: new Date(r.last.ms).toISOString() }, r.last.date),
-        el('span', { class: 'entry-time' }, r.last.time)) : null,
-      signalLine(r, now)));
-    if (r.state === 'searching') {
-      kids.push(el('p', { class: 'log-note' }, 'Searching the archive for this address…'));
+    const rows = [];
+    const now = Date.now();
+    if (r.state === 'archived') {
+      if (r.born) rows.push(['', boardTime(r.born.ms), 'First capture', 'Arrived']);
+      rows.push(['hot', boardTime(r.last.ms), 'Last capture', 'Departed']);
+      rows.push(['dim', boardTime(now), 'You', 'Too late']);
+    } else if (r.state === 'never') {
+      rows.push(['dim', boardTime(now), 'No capture on record', 'Never ran']);
     } else {
-      const rows = el('tbody');
-      if (r.state === 'archived') {
-        if (r.born) rows.append(row(null, r.born, 'First capture'));
-        rows.append(row('quiet', now, 'You tuned in'));
-      } else {
-        rows.append(row('quiet', now, r.state === 'never' ? 'No capture on record' : 'Archive unreachable'));
-      }
-      kids.push(el('table', { class: 'rows' },
-        el('thead', { class: 'sr' }, el('tr', null, el('th', { scope: 'col' }, 'Time'), el('th', { scope: 'col' }, 'Event'))),
-        rows));
+      rows.push(['dim', boardTime(now), 'Archive', 'No signal']);
     }
+    let i = 0;
+    const tbody = el('tbody');
+    for (const [cls, t, what, status] of rows) {
+      const tr = el('tr', cls ? { class: cls } : null,
+        el('td', { class: 't' }, flaps(t, i)), el('td', null, flaps(what, i + 4)), el('td', { class: 's' }, flaps(status, i + 8)));
+      tbody.append(tr);
+      i += 6;
+    }
+    const kids = [head, el('table', null,
+      el('thead', { class: 'sr' }, el('tr', null, el('th', { scope: 'col' }, 'Time'), el('th', { scope: 'col' }, 'Event'), el('th', { scope: 'col' }, 'Status'))),
+      tbody)];
     if (r.state === 'out') {
       const retry = el('button', { class: 'linkbtn', type: 'button' }, 'try again');
       retry.addEventListener('click', onRetry);
-      kids.push(el('p', { class: 'log-note' }, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the archive yourself'), ' or ', retry, '.'));
+      kids.push(el('p', { class: 'note' }, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the archive yourself'), ' or ', retry, '.'));
     }
-    if (r.state === 'archived' && !r.born) kids.push(el('p', { class: 'log-note' }, 'The first capture date did not arrive in time.'));
-    log.replaceChildren(...kids.filter(Boolean));
-    log.hidden = false;
-    if (r.state !== 'searching') { log.classList.remove('drawn'); void log.offsetWidth; log.classList.add('drawn'); }
+    b.replaceChildren(...kids);
+    void b.offsetWidth; b.classList.add('drawn');
   }
 
-  // ---------- fuzzy suggestions ----------
+  // ---------- suggestions ----------
   function lev(a, b) {
     if (a === b) return 0;
     const m = a.length, n = b.length;
@@ -180,27 +157,24 @@
     const ranked = routes.filter((r) => r.path !== '/')
       .map((r, i) => ({ r, s: score(missing, r), i }))
       .sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 3);
-    $('near-h').textContent = ranked.some((x) => x.s > 0) ? 'Closest real pages' : 'Pages that exist';
-    $('suggestions').replaceChildren(...ranked.map(({ r }) =>
-      el('li', null, el('a', { href: r.path }, r.title + ' ', el('code', null, r.path)))));
+    $('suggestions').replaceChildren(...ranked.map(({ r }) => el('li', null, sign(r.path, 'right', r.title, r.path))));
   }
 
-  // ---------- static hiss, off until asked for ----------
+  // ---------- sound (off until asked for) ----------
   let soundOn = false, actx = null;
-  function hiss() {
+  function blip(freq, dur, vol) {
     if (!soundOn) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const len = Math.floor(actx.sampleRate * 0.9);
-      const buf = actx.createBuffer(1, len, actx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-      const src = actx.createBufferSource(); src.buffer = buf;
-      const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
-      const g = actx.createGain(); g.gain.value = 0.12;
-      src.connect(f).connect(g).connect(actx.destination); src.start();
-    } catch (e) { /* no audio available: stay silent */ }
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) { /* no audio: stay silent */ }
   }
+  // The two-note airport chime, played when the board settles.
+  const chime = () => { blip(784, 0.6, 0.08); setTimeout(() => blip(523, 0.9, 0.08), 260); };
   function setupSound() {
     const b = $('sound');
     b.hidden = false;
@@ -208,26 +182,102 @@
       soundOn = !soundOn;
       b.setAttribute('aria-pressed', String(soundOn));
       b.textContent = soundOn ? 'Sound: on' : 'Sound: off';
-      if (soundOn) hiss();
+      if (soundOn) chime();
     });
+  }
+
+  // ---------- the walker: jump the suitcases ----------
+  function setupWalker() {
+    const sec = $('walk'), btn = $('walk-btn'), cv = $('walk-canvas'), ctx = cv.getContext('2d');
+    sec.hidden = false;
+    const H = 132, GROUND = 108;
+    let W = 832, dpr = 1;
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(280, Math.round(cv.getBoundingClientRect().width));
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    let running = false, over = false, t = 0, y = 0, vy = 0, speed = 4, dist = 0, best = 0, bags = [], last = 0, gap = 0;
+    const ink = '#0b0b0b';
+    function reset() { y = 0; vy = 0; speed = 4; dist = 0; bags = []; gap = 60; over = false; }
+    function jump() {
+      if (!running || over) { reset(); running = true; last = performance.now(); requestAnimationFrame(loop); return; }
+      if (y === 0) { vy = 7.8; blip(660, 0.08, 0.05); }
+    }
+    function person(x, yy, phase) {
+      // Pictogram walker: head, torso, swinging limbs. Square caps, one stroke weight.
+      ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 5; ctx.lineCap = 'square';
+      const top = GROUND - 44 - yy;
+      ctx.beginPath(); ctx.arc(x, top, 5.5, 0, Math.PI * 2); ctx.fill();
+      const s = Math.sin(phase) * 9, s2 = Math.sin(phase + Math.PI) * 9;
+      ctx.beginPath();
+      ctx.moveTo(x, top + 10); ctx.lineTo(x - 1, top + 26);          // torso
+      ctx.moveTo(x, top + 13); ctx.lineTo(x + s * .8, top + 24);      // arm
+      ctx.moveTo(x, top + 13); ctx.lineTo(x + s2 * .8, top + 24);     // arm
+      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x - 1 + s, top + 42);   // leg
+      ctx.moveTo(x - 1, top + 26); ctx.lineTo(x - 1 + s2, top + 42);  // leg
+      ctx.stroke();
+    }
+    function bag(x, h) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(x, GROUND - h, 22, h);
+      ctx.fillRect(x + 7, GROUND - h - 5, 8, 3);
+      ctx.fillStyle = '#ffcc00'; ctx.fillRect(x + 3, GROUND - h + 5, 16, 2);
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = ink; ctx.fillRect(0, GROUND, W, 2);
+      for (let x = -((dist * 1) % 40); x < W; x += 40) ctx.fillRect(x, GROUND + 8, 14, 2);
+      for (const b of bags) bag(b.x, b.h);
+      person(64, y, running && !over ? t / 4.5 : 0);
+      ctx.fillStyle = ink; ctx.font = '600 14px Hind, system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(`${Math.floor(dist / 10)} m` + (best ? `   best ${best} m` : ''), W - 12, 22);
+      ctx.textAlign = 'left';
+      if (!running) ctx.fillText('Press Space or tap to walk', 104, 52);
+      if (over) ctx.fillText('Tripped. Space or tap to walk again', 104, 52);
+    }
+    function loop(now) {
+      if (!running || over) return;
+      const dt = Math.min((now - last) / 16.67, 3); last = now; t += dt;
+      dist += speed * dt; speed = Math.min(4 + dist / 900, 9);
+      vy -= 0.6 * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = 0;
+      gap -= speed * dt;
+      if (gap <= 0) { bags.push({ x: W + 10, h: 18 + Math.round(Math.random() * 14) }); gap = 220 + Math.random() * 260; }
+      for (const b of bags) b.x -= speed * dt;
+      bags = bags.filter((b) => b.x > -30);
+      for (const b of bags) if (b.x < 70 && b.x + 22 > 56 && y < b.h - 2) {
+        over = true; best = Math.max(best, Math.floor(dist / 10)); blip(220, 0.25, 0.06);
+      }
+      draw();
+      if (!over) requestAnimationFrame(loop);
+    }
+    btn.addEventListener('click', jump);
+    btn.addEventListener('keydown', (e) => { if (e.key === ' ' && running && !over) { e.preventDefault(); jump(); } });
+    window.addEventListener('resize', () => { size(); draw(); });
+    // Pause when the strip scrolls away or the tab hides, so it never runs unseen.
+    document.addEventListener('visibilitychange', () => { if (document.hidden && running && !over) { running = false; draw(); } });
+    size(); draw();
   }
 
   // ---------- this page ----------
   async function run() {
     const target = location.host + location.pathname;
-    renderLog({ state: 'searching' }, target, run);
+    renderBoard({ state: 'searching' }, target, run);
     const r = await seance(target);
     const [h, l] = COPY[r.state];
     $('headline').textContent = h;
     $('lede').textContent = l;
-    document.title = h.replace(/\.$/, '') + ' · Lost signal (404) · Séance';
+    document.title = h.replace(/\.$/, '') + ' · Page not found (404) · Séance';
     const old = $('ghost'); if (old) old.remove();
     if (r.state === 'archived') {
-      $('actions').append(el('a', { class: 'btn primary', id: 'ghost', href: r.url, rel: 'noopener' }, 'Open the archived copy'));
+      const g = sign(r.url, 'out', 'Open the archived copy', 'Wayback Machine · ' + (r.last ? r.last.date : 'latest capture'));
+      g.id = 'ghost'; g.rel = 'noopener';
+      $('signs').append(g);
     }
-    renderLog(r, target, run);
-    $('announce').textContent = h + (r.state === 'archived' && r.last ? ` Last transmission ${r.last.date}.` : '');
-    hiss();
+    renderBoard(r, target, run);
+    $('announce').textContent = h + (r.state === 'archived' && r.last ? ` Last captured ${r.last.date}.` : '');
+    chime();
   }
 
   function setupOther() {
@@ -248,20 +298,18 @@
       input.removeAttribute('aria-invalid');
       const target = u.host + u.pathname + u.search;
       btn.disabled = true; btn.textContent = 'Asking…';
-      out.replaceChildren(el('p', { class: 'lede' }, 'Searching the archive…'));
+      out.replaceChildren(el('p', null, 'Checking the archive…'));
       const r = await seance(target);
       btn.disabled = false; btn.textContent = 'Ask the archive';
       const kids = [el('p', null, el('strong', null, COPY[r.state][0]), ' ', el('code', null, target))];
       if (r.state === 'archived' && r.last) {
-        kids.push(el('p', null, 'Last transmission ', el('strong', null, r.last.date), r.born ? `, first captured ${r.born.date}.` : '.'));
-        kids.push(el('p', null, el('a', { href: r.url, rel: 'noopener' }, 'Open the archived copy')));
+        kids.push(el('p', null, 'Last captured ', el('strong', null, r.last.date), r.born ? `, first captured ${r.born.date}.` : '.'));
+        kids.push(sign(r.url, 'out', 'Open the archived copy', 'Wayback Machine'));
       } else if (r.state === 'out') {
-        kids.push(el('p', null, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the Wayback Machine yourself')));
-      } else {
-        kids.push(el('p', null, 'The archive has no capture of this address.'));
+        kids.push(el('p', null, el('a', { href: manualSearch(target), rel: 'noopener' }, 'Search the archive yourself')));
       }
       out.replaceChildren(...kids);
-      hiss();
+      chime();
     });
   }
 
@@ -269,9 +317,10 @@
     $('path').textContent = location.pathname + location.search; // text only, never HTML
     setupSound();
     setupOther();
+    setupWalker();
     fetch('/routes.json').then((r) => r.json())
       .then((routes) => renderSuggestions(routes, location.pathname))
-      .catch(() => { /* keep the static list */ });
+      .catch(() => { /* keep the static signs */ });
     run();
   });
 })();

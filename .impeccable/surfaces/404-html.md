@@ -19,6 +19,6 @@ STORY: The visitor sees which address failed, can go home at once, learns truthf
 
 FIRST VIEWPORT: Top bar: Séance wordmark left, site links and the sound toggle right. Below it, the state headline (Archivo Narrow, large), the failed path in mono, then a row of actions: Return home (first tab stop) and, when archived, Open the archived copy as an equal primary. Then the signature: the signal line (first contact to last transmission solid, last transmission to today dashed, amber doubled tick at the last capture) with its log table underneath. Suggestions start directly after, visible at 360px in the short states.
 
-FORM: Broadcast log, pinned by the user in words: "Broadcast log: keep the phosphor screen, and present the date like a timestamped radio-log entry." seed: none (pinned); a roll also ran, seed:b0e6e608a371fa7c, and lent one discipline. Donated discipline from the dealt emission-line rail: state shown by line form (solid, dashed, doubled), not by hue alone.
+FORM: Broadcast log, pinned by the user in words: "Broadcast log: keep the phosphor screen, and present the date like a timestamped radio-log entry." seed: none (pinned). Donated discipline from the dealt emission-line rail: state shown by line form (solid, dashed, doubled), not by hue alone.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -3,41 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lost signal (404) · Séance</title>
-<meta name="description" content="This page is gone. Séance asks the Internet Archive when it was last seen alive and points you to the closest real pages.">
+<title>Page not found (404) · Séance</title>
+<meta name="description" content="This page is gone. Séance asks the Internet Archive when it was last seen and signs the way to real pages.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#08130e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#e7f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hind-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seance.css">
 <script src="/seance.js" defer></script>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
-    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a><button class="toggle" type="button" id="sound" aria-pressed="false" hidden>Sound: off</button></nav>
+    <a class="mark" href="/"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l2-6 4 12 2-6h5"/></svg></span>Séance</a>
+    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html">Dead links</a><button class="toggle" type="button" id="sound" aria-pressed="false" hidden>Sound: off</button></nav>
   </div>
 </header>
 <main id="main" class="wrap">
-  <h1 id="headline">This page has gone quiet.</h1>
-  <p class="lede" id="lede">Nothing answers at this address. Asking the Internet Archive whether it ever lived.</p>
-  <p class="station"><span>Address</span> <code id="path">/</code></p>
-  <div class="actions" id="actions">
-    <a class="btn primary" href="/">Return home</a>
+  <h1 id="headline">This page has gone.</h1>
+  <p class="lede" id="lede">Nothing is at this address. Checking the Internet Archive for its last departure.</p>
+  <p class="followed">You followed <code id="path">/</code></p>
+
+  <div class="signs" id="signs">
+    <a class="sign lead" href="/"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></span><span><strong>Return home</strong><small>Séance home page</small></span></a>
   </div>
 
-  <noscript><p class="lede">The archive lookup needs JavaScript. Return home and the pages below still work.</p></noscript>
-  <section class="log" id="log" aria-labelledby="log-h" hidden></section>
+  <section class="board" id="board" aria-labelledby="board-h" hidden></section>
   <div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
 
   <section class="near" aria-labelledby="near-h">
-    <h2 id="near-h">Pages that exist</h2>
-    <ul class="list" id="suggestions">
-      <li><a href="/about.html">How it works <code>/about.html</code></a></li>
-      <li><a href="/projects.html">Dead links worth following <code>/projects.html</code></a></li>
+    <h2 id="near-h">From here to</h2>
+    <ul id="suggestions">
+      <li><a class="sign" href="/about.html"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span><span><strong>How it works</strong><small>/about.html</small></span></a></li>
+      <li><a class="sign" href="/projects.html"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span><span><strong>Dead links worth following</strong><small>/projects.html</small></span></a></li>
     </ul>
+  </section>
+
+  <section class="walk" id="walk" aria-labelledby="walk-h" hidden>
+    <h2 id="walk-h">While you’re here</h2>
+    <button type="button" id="walk-btn" aria-describedby="walk-help"><canvas id="walk-canvas" width="832" height="132" aria-hidden="true"></canvas><span class="sr">Walk the concourse</span></button>
+    <p id="walk-help">Press Space or tap to jump the suitcases.</p>
   </section>
 
   <section id="other" aria-labelledby="other-h" hidden>
@@ -45,7 +50,7 @@
     <form id="other-form" novalidate>
       <label for="other-url">Paste any link that stopped working</label>
       <div class="field">
-        <input type="url" id="other-url" name="url" placeholder="example.com/old-page" autocomplete="url" aria-describedby="other-err" spellcheck="false">
+        <span class="input"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="url" id="other-url" name="url" placeholder="example.com/old-page" autocomplete="url" aria-describedby="other-err" spellcheck="false"></span>
         <button class="btn" type="submit">Ask the archive</button>
       </div>
       <p class="err" id="other-err" aria-live="polite"></p>

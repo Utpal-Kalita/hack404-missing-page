@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Séance: a 404 page that asks the archive</title>
 <meta name="description" content="Séance is a 404 page that asks the Internet Archive when a missing page was last seen alive.">
-<meta name="theme-color" content="#08130e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#e7f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hind-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seance.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
-    <nav class="links" aria-label="Site"><a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a></nav>
+    <a class="mark" href="/"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l2-6 4 12 2-6h5"/></svg></span>Séance</a>
+    <nav class="links" aria-label="Site"><a href="/" aria-current="page">Home</a><a href="/about.html">About</a><a href="/projects.html">Dead links</a></nav>
   </div>
 </header>
 <main id="main" class="wrap">
-  <h1>Every dead link has a last transmission.</h1>
-  <p class="lede">Follow a broken link on this site and Séance looks the address up in the Wayback Machine. If the page ever lived, you get the date it was last captured and a way to open that copy. If it never did, you get the closest pages that exist.</p>
-  <div class="actions"><a class="btn primary" href="/projects.html">Follow a dead link</a><a class="btn" href="/about.html">How it works</a></div>
+  <h1>Every dead link has a last departure.</h1>
+  <p class="lede">Follow a broken link on this site and Séance asks the Wayback Machine when the page was last seen. If it ever lived, you get the date and its archived copy. If it never did, you get directions to pages that exist.</p>
+  <div class="signs">
+    <a class="sign lead" href="/projects.html"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span><span><strong>Follow a dead link</strong><small>Four demo addresses</small></span></a>
+    <a class="sign" href="/about.html"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span><span><strong>How it works</strong><small>The archive, the board, the signs</small></span></a>
+  </div>
 </main>
 <footer class="foot"><div class="wrap"><p>Séance is an entry for the 404 Hackathon, 30 November 2026. Archive data comes from the Internet Archive’s Wayback Machine.</p></div></footer>
 </body>

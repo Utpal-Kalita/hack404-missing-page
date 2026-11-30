@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works · Séance</title>
 <meta name="description" content="How Séance works: the Wayback Machine, fuzzy suggestions and three outcomes.">
-<meta name="theme-color" content="#08130e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#e7f0e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hind-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/seance.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="/"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8h4l2-5 2 10 2-5h4" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Séance</a>
-    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/projects.html">Projects</a></nav>
+    <a class="mark" href="/"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l2-6 4 12 2-6h5"/></svg></span>Séance</a>
+    <nav class="links" aria-label="Site"><a href="/">Home</a><a href="/about.html" aria-current="page">About</a><a href="/projects.html">Dead links</a></nav>
   </div>
 </header>
 <main id="main" class="wrap">
-  <h1>How the séance works</h1>
-  <p>Every missing address on this site serves one page with a real HTTP 404. It shows the path you followed, a way home, and the real pages whose names come closest to it.</p>
-  <p>Then it asks the Internet Archive’s availability API whether the address was ever captured, and the CDX API for the first capture. Within three seconds it settles into one of three outcomes: contact made, a station that never broadcast, or an archive out of range.</p>
+  <h1>How it works</h1>
+  <p>Every missing address on this site serves one page with a real HTTP 404. It shows the address you followed, a sign home, and signs to the real pages whose names come closest to it.</p>
+  <p>Then it asks the Internet Archive’s availability API whether the address was ever captured, and the CDX API for its first capture. Within three seconds the board shows one of three outcomes: contact made, a page that never existed, or an archive out of range.</p>
   <p>There is no server, no login and no tracking. The address you followed is sent to archive.org to look it up, and nothing else leaves your browser.</p>
+  <div class="signs"><a class="sign lead" href="/"><span class="pict"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></span><span><strong>Return home</strong><small>Séance home page</small></span></a></div>
 </main>
 <footer class="foot"><div class="wrap"><p>Séance is an entry for the 404 Hackathon, 30 November 2026. Archive data comes from the Internet Archive’s Wayback Machine.</p></div></footer>
 </body>
